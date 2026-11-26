@@ -58,7 +58,7 @@ Leyenda de **Auth**: — público · 🔑 token
 | GET / PUT | `/me/profile` | 🔑 | Información personal ✅ |
 | POST / DELETE | `/me/profile/photo` | 🔑 | Foto de perfil |
 | CRUD | `/me/educations` | 🔑 | Formación académica ✅ |
-| CRUD | `/me/work-experiences` | 🔑 | Experiencia laboral |
+| CRUD | `/me/work-experiences` | 🔑 | Experiencia laboral ✅ |
 | CRUD | `/me/references` | 🔑 | Referencias |
 | CRUD | `/me/skills` | 🔑 | Habilidades |
 | CRUD | `/me/courses` | 🔑 | Cursos y certificaciones |
@@ -232,6 +232,32 @@ Crea o **reemplaza** el perfil completo. Los campos opcionales que se omiten que
     "end_date": "2020-06-30",
     "is_current": false,
     "description": "Thesis on distributed systems."
+  }
+}
+```
+
+### `/me/work-experiences`
+
+Parámetro de ruta: `{work_experience}`. `GET` lista los registros con los empleos actuales primero y luego por `start_date` descendente.
+
+| Campo | Reglas |
+|---|---|
+| `company`, `position` | Obligatorios, máx. 150 |
+| `start_date`, `is_current`, `end_date` | Las mismas reglas que en `/me/educations` |
+| `responsibilities` | Obligatorio, máx. 2000 |
+| `achievements` | Opcional, máx. 2000 |
+
+```json
+{
+  "data": {
+    "id": 3,
+    "company": "Acme S.A.S.",
+    "position": "Backend Developer",
+    "start_date": "2019-03-01",
+    "end_date": "2023-08-31",
+    "is_current": false,
+    "responsibilities": "Design and maintain REST APIs.",
+    "achievements": "Reduced response times by 40%."
   }
 }
 ```

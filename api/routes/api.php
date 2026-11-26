@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EducationController;
 use App\Http\Controllers\Api\V1\LanguageController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\WorkExperienceController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('v1.')->group(function () {
@@ -32,6 +33,8 @@ Route::prefix('v1')->name('v1.')->group(function () {
             Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
 
             Route::apiResource('educations', EducationController::class);
+
+            Route::apiResource('work-experiences', WorkExperienceController::class);
         });
     });
 });

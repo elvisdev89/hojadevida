@@ -37,7 +37,7 @@ Leyenda: [x] hecho · [ ] pendiente
 ## Fase 4: Gestión de la hoja de vida
 - [x] Información personal
 - [x] Formación académica
-- [ ] Experiencia laboral
+- [x] Experiencia laboral
 - [ ] Referencias
 - [ ] Habilidades
 - [ ] Idiomas (desde el catálogo)
