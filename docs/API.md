@@ -59,7 +59,7 @@ Leyenda de **Auth**: — público · 🔑 token
 | POST / DELETE | `/me/profile/photo` | 🔑 | Foto de perfil |
 | CRUD | `/me/educations` | 🔑 | Formación académica ✅ |
 | CRUD | `/me/work-experiences` | 🔑 | Experiencia laboral ✅ |
-| CRUD | `/me/references` | 🔑 | Referencias |
+| CRUD | `/me/references` | 🔑 | Referencias ✅ |
 | CRUD | `/me/skills` | 🔑 | Habilidades |
 | CRUD | `/me/courses` | 🔑 | Cursos y certificaciones |
 | GET | `/me/courses/{course}/certificate` | 🔑 | Descarga el certificado adjunto |
@@ -258,6 +258,32 @@ Parámetro de ruta: `{work_experience}`. `GET` lista los registros con los emple
     "is_current": false,
     "responsibilities": "Design and maintain REST APIs.",
     "achievements": "Reduced response times by 40%."
+  }
+}
+```
+
+### `/me/references`
+
+Modelo `CvReference` (tabla `cv_references`); parámetro de ruta: `{reference}`. `GET` lista primero las referencias profesionales y luego por `full_name`.
+
+| Campo | Reglas |
+|---|---|
+| `full_name` | Obligatorio, máx. 150 |
+| `type` | Obligatorio: `personal`, `professional` |
+| `company`, `position` | Máx. 150. **Obligatorios** si `type = professional`, opcionales si es `personal` |
+| `phone` | Obligatorio, máx. 30: dígitos, espacios, `+`, `-` y `()` |
+| `email` | Opcional, email válido, máx. 255. Se guarda sin espacios y en minúsculas |
+
+```json
+{
+  "data": {
+    "id": 4,
+    "full_name": "Carlos Gómez",
+    "type": "professional",
+    "company": "Acme S.A.S.",
+    "position": "Engineering Manager",
+    "phone": "+57 300 765 4321",
+    "email": "carlos@example.com"
   }
 }
 ```

@@ -38,7 +38,7 @@ Leyenda: [x] hecho · [ ] pendiente
 - [x] Información personal
 - [x] Formación académica
 - [x] Experiencia laboral
-- [ ] Referencias
+- [x] Referencias
 - [ ] Habilidades
 - [ ] Idiomas (desde el catálogo)
 - [ ] Cursos y certificaciones
