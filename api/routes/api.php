@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\EducationController;
 use App\Http\Controllers\Api\V1\LanguageController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -26,7 +27,11 @@ Route::prefix('v1')->name('v1.')->group(function () {
         Route::put('me/password', [AccountController::class, 'updatePassword'])->name('me.password.update');
 
         // CV sections
-        Route::get('me/profile', [ProfileController::class, 'show'])->name('me.profile.show');
-        Route::put('me/profile', [ProfileController::class, 'update'])->name('me.profile.update');
+        Route::prefix('me')->name('me.')->group(function () {
+            Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+            Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+
+            Route::apiResource('educations', EducationController::class);
+        });
     });
 });

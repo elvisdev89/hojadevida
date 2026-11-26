@@ -57,7 +57,7 @@ Leyenda de **Auth**: — público · 🔑 token
 |---|---|---|---|
 | GET / PUT | `/me/profile` | 🔑 | Información personal ✅ |
 | POST / DELETE | `/me/profile/photo` | 🔑 | Foto de perfil |
-| CRUD | `/me/educations` | 🔑 | Formación académica |
+| CRUD | `/me/educations` | 🔑 | Formación académica ✅ |
 | CRUD | `/me/work-experiences` | 🔑 | Experiencia laboral |
 | CRUD | `/me/references` | 🔑 | Referencias |
 | CRUD | `/me/skills` | 🔑 | Habilidades |
@@ -200,6 +200,41 @@ Crea o **reemplaza** el perfil completo. Los campos opcionales que se omiten que
 **201 Created** si se creó · **200 OK** si se actualizó. El cuerpo es el mismo que en `GET`.
 
 **422**: datos inválidos o documento ya registrado por otro usuario.
+
+### Reglas comunes de los CRUD de la hoja de vida 🔑
+
+- Solo se listan y modifican los registros **del usuario autenticado**. El `user_id` nunca se toma del request.
+- Un registro de otro usuario responde **404**, no 403, para no revelar que el id existe (`Response::denyAsNotFound()` en la Policy).
+- `PUT` reemplaza el registro completo: los campos opcionales omitidos quedan en `null`.
+- `POST` → **201**, `GET`/`PUT` → **200**, `DELETE` → **204**.
+
+### `/me/educations`
+
+`GET` lista los registros con los estudios actuales primero y luego por `start_date` descendente.
+
+| Campo | Reglas |
+|---|---|
+| `institution`, `title` | Obligatorios, máx. 150 |
+| `level` | Obligatorio: `high_school`, `technical`, `technologist`, `undergraduate`, `specialization`, `master`, `doctorate` |
+| `start_date` | Obligatorio, `Y-m-d`, no futura |
+| `is_current` | Obligatorio, booleano |
+| `end_date` | `Y-m-d`, no futura, `>= start_date`. **Obligatoria** si `is_current = false`, **prohibida** si `is_current = true` |
+| `description` | Opcional, máx. 2000 |
+
+```json
+{
+  "data": {
+    "id": 7,
+    "institution": "Universidad de Antioquia",
+    "title": "Systems Engineering",
+    "level": "undergraduate",
+    "start_date": "2015-02-01",
+    "end_date": "2020-06-30",
+    "is_current": false,
+    "description": "Thesis on distributed systems."
+  }
+}
+```
 
 ### `GET /languages`
 
