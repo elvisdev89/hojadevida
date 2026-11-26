@@ -55,7 +55,7 @@ Leyenda de **Auth**: — público · 🔑 token
 ### Hoja de vida
 | Método | Ruta | Auth | Descripción |
 |---|---|---|---|
-| GET / PUT | `/me/profile` | 🔑 | Información personal |
+| GET / PUT | `/me/profile` | 🔑 | Información personal ✅ |
 | POST / DELETE | `/me/profile/photo` | 🔑 | Foto de perfil |
 | CRUD | `/me/educations` | 🔑 | Formación académica |
 | CRUD | `/me/work-experiences` | 🔑 | Experiencia laboral |
@@ -161,6 +161,45 @@ Elimina **de forma irreversible** la cuenta, toda la hoja de vida y todos los to
 **422**: contraseña ausente o incorrecta. No se borra nada.
 
 **401**: sin token válido.
+
+### `GET /me/profile` 🔑
+
+**200 OK**: el perfil, o `{ "data": null }` si el usuario aún no lo ha llenado.
+```json
+{
+  "data": {
+    "first_name": "Ana",
+    "last_name": "Pérez",
+    "identification_type": "CC",
+    "identification_number": "1020304050",
+    "birth_date": "1995-04-20",
+    "phone": "+57 300 123 4567",
+    "address": "Calle 10 # 20-30",
+    "city": "Medellín",
+    "summary": "Backend developer.",
+    "updated_at": "2026-11-26T15:00:00.000000Z"
+  }
+}
+```
+
+### `PUT /me/profile` 🔑
+
+Crea o **reemplaza** el perfil completo. Los campos opcionales que se omiten quedan en `null`.
+
+| Campo | Reglas |
+|---|---|
+| `first_name`, `last_name` | Obligatorios, máx. 100 |
+| `identification_type` | Obligatorio: `CC`, `CE`, `TI`, `PA`, `PPT` |
+| `identification_number` | Obligatorio, alfanumérico, máx. 30. Se eliminan puntos, espacios y guiones, y se pasa a mayúsculas. Único por tipo de documento |
+| `birth_date` | Obligatorio, `Y-m-d`, edad entre 16 y 100 años |
+| `phone` | Obligatorio, máx. 30: dígitos, espacios, `+`, `-` y `()` |
+| `address` | Opcional, máx. 255 |
+| `city` | Obligatorio, máx. 100 |
+| `summary` | Opcional, máx. 2000 |
+
+**201 Created** si se creó · **200 OK** si se actualizó. El cuerpo es el mismo que en `GET`.
+
+**422**: datos inválidos o documento ya registrado por otro usuario.
 
 ### `GET /languages`
 

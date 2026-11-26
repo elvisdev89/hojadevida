@@ -35,7 +35,7 @@ Leyenda: [x] hecho · [ ] pendiente
 - [x] Rate limiting (`api`, `login`, `register`)
 
 ## Fase 4: Gestión de la hoja de vida
-- [ ] Información personal
+- [x] Información personal
 - [ ] Formación académica
 - [ ] Experiencia laboral
 - [ ] Referencias
