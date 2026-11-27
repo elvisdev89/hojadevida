@@ -60,7 +60,7 @@ Leyenda de **Auth**: — público · 🔑 token
 | CRUD | `/me/educations` | 🔑 | Formación académica ✅ |
 | CRUD | `/me/work-experiences` | 🔑 | Experiencia laboral ✅ |
 | CRUD | `/me/references` | 🔑 | Referencias ✅ |
-| CRUD | `/me/skills` | 🔑 | Habilidades |
+| CRUD | `/me/skills` | 🔑 | Habilidades ✅ |
 | CRUD | `/me/courses` | 🔑 | Cursos y certificaciones |
 | GET | `/me/courses/{course}/certificate` | 🔑 | Descarga el certificado adjunto |
 | GET | `/languages` | — | Catálogo de idiomas ✅ |
@@ -286,6 +286,22 @@ Modelo `CvReference` (tabla `cv_references`); parámetro de ruta: `{reference}`.
     "email": "carlos@example.com"
   }
 }
+```
+
+### `/me/skills`
+
+`GET` lista las habilidades ordenadas por `category` y luego por `name`.
+
+| Campo | Reglas |
+|---|---|
+| `name` | Obligatorio, máx. 100. **Único entre las habilidades del usuario**, sin distinguir mayúsculas ("PHP" = "php"). Otro usuario sí puede usar el mismo nombre |
+| `category` | Obligatorio: `technical`, `soft`, `tool`, `other` |
+| `level` | Obligatorio: `basic`, `intermediate`, `advanced`, `expert` |
+
+**422** si el usuario ya tiene una habilidad con ese nombre. Al editar, la habilidad puede conservar su propio nombre.
+
+```json
+{ "data": { "id": 12, "name": "Laravel", "category": "technical", "level": "advanced" } }
 ```
 
 ### `GET /languages`
