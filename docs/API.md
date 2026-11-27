@@ -64,8 +64,8 @@ Leyenda de **Auth**: — público · 🔑 token
 | CRUD | `/me/courses` | 🔑 | Cursos y certificaciones |
 | GET | `/me/courses/{course}/certificate` | 🔑 | Descarga el certificado adjunto |
 | GET | `/languages` | — | Catálogo de idiomas ✅ |
-| GET / POST | `/me/languages` | 🔑 | Listar y agregar idiomas |
-| PUT / DELETE | `/me/languages/{language}` | 🔑 | Editar y quitar un idioma |
+| GET / POST | `/me/languages` | 🔑 | Listar y agregar idiomas ✅ |
+| PUT / DELETE | `/me/languages/{language}` | 🔑 | Editar y quitar un idioma ✅ |
 | GET | `/me/cv` | 🔑 | Hoja de vida consolidada |
 | GET | `/me/cv/pdf` | 🔑 | Descarga en PDF |
 
@@ -302,6 +302,36 @@ Modelo `CvReference` (tabla `cv_references`); parámetro de ruta: `{reference}`.
 
 ```json
 { "data": { "id": 12, "name": "Laravel", "category": "technical", "level": "advanced" } }
+```
+
+### `/me/languages`
+
+Idiomas que habla el usuario, elegidos del catálogo `GET /languages`. Cada uno se guarda como una fila de la tabla pivote `language_user` (modelo `LanguageUser`), con su nivel y su certificación. No hay `GET /me/languages/{language}`.
+
+- `{language}` es el **id del idioma en el catálogo**, no el id de la fila del pivote.
+- `PUT` y `DELETE` sobre un idioma que el usuario no habla responden **404**, incluso con datos inválidos.
+- `DELETE` solo quita el idioma de la hoja de vida; el idioma sigue en el catálogo.
+- `GET` lista los idiomas ordenados por `name`.
+
+**`POST /me/languages`**
+| Campo | Reglas |
+|---|---|
+| `language_id` | Obligatorio, debe existir en el catálogo. El usuario no puede agregar dos veces el mismo idioma |
+| `level` | Obligatorio: `A1`, `A2`, `B1`, `B2`, `C1`, `C2`, `native` |
+| `certification` | Opcional, máx. 100 |
+
+**`PUT /me/languages/{language}`**: `level` y `certification` con las mismas reglas. El idioma no se puede cambiar: para eso se quita y se agrega otro.
+
+```json
+{
+  "data": {
+    "id": 1,
+    "code": "en",
+    "name": "English",
+    "level": "B2",
+    "certification": "IELTS"
+  }
+}
 ```
 
 ### `GET /languages`

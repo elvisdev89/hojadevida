@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\EducationController;
 use App\Http\Controllers\Api\V1\LanguageController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\SkillController;
+use App\Http\Controllers\Api\V1\UserLanguageController;
 use App\Http\Controllers\Api\V1\WorkExperienceController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,6 +42,8 @@ Route::prefix('v1')->name('v1.')->group(function () {
             Route::apiResource('references', CvReferenceController::class);
 
             Route::apiResource('skills', SkillController::class);
+
+            Route::apiResource('languages', UserLanguageController::class)->except('show');
         });
     });
 });

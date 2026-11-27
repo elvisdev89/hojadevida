@@ -97,11 +97,12 @@ class User extends Authenticatable
     /**
      * Get the languages the user speaks, with level and certification.
      *
-     * @return BelongsToMany<Language, $this>
+     * @return BelongsToMany<Language, $this, LanguageUser>
      */
     public function languages(): BelongsToMany
     {
         return $this->belongsToMany(Language::class)
+            ->using(LanguageUser::class)
             ->withPivot(['level', 'certification'])
             ->withTimestamps();
     }

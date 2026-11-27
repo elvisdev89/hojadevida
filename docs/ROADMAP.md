@@ -40,7 +40,7 @@ Leyenda: [x] hecho · [ ] pendiente
 - [x] Experiencia laboral
 - [x] Referencias
 - [x] Habilidades
-- [ ] Idiomas (desde el catálogo)
+- [x] Idiomas (desde el catálogo)
 - [ ] Cursos y certificaciones
 - [ ] Hoja de vida consolidada
 
