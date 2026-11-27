@@ -41,7 +41,7 @@ Leyenda: [x] hecho · [ ] pendiente
 - [x] Referencias
 - [x] Habilidades
 - [x] Idiomas (desde el catálogo)
-- [ ] Cursos y certificaciones
+- [x] Cursos y certificaciones
 - [ ] Hoja de vida consolidada
 
 ## Fase 5: Documentos

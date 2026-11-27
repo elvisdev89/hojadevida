@@ -61,7 +61,7 @@ Leyenda de **Auth**: — público · 🔑 token
 | CRUD | `/me/work-experiences` | 🔑 | Experiencia laboral ✅ |
 | CRUD | `/me/references` | 🔑 | Referencias ✅ |
 | CRUD | `/me/skills` | 🔑 | Habilidades ✅ |
-| CRUD | `/me/courses` | 🔑 | Cursos y certificaciones |
+| CRUD | `/me/courses` | 🔑 | Cursos y certificaciones ✅ |
 | GET | `/me/courses/{course}/certificate` | 🔑 | Descarga el certificado adjunto |
 | GET | `/languages` | — | Catálogo de idiomas ✅ |
 | GET / POST | `/me/languages` | 🔑 | Listar y agregar idiomas ✅ |
@@ -302,6 +302,30 @@ Modelo `CvReference` (tabla `cv_references`); parámetro de ruta: `{reference}`.
 
 ```json
 { "data": { "id": 12, "name": "Laravel", "category": "technical", "level": "advanced" } }
+```
+
+### `/me/courses`
+
+`GET` lista los cursos con el más reciente primero (`completed_at` descendente).
+
+| Campo | Reglas |
+|---|---|
+| `name`, `institution` | Obligatorios, máx. 150 |
+| `completed_at` | Obligatoria, `Y-m-d`, no futura |
+| `expires_at` | Opcional, `Y-m-d`, **estrictamente posterior** a `completed_at`. Puede ser futura (certificación vigente) |
+
+El certificado adjunto (`certificate_path`) no se recibe en este CRUD: se sube aparte en la Fase 5.
+
+```json
+{
+  "data": {
+    "id": 5,
+    "name": "AWS Certified Developer",
+    "institution": "Amazon Web Services",
+    "completed_at": "2024-05-10",
+    "expires_at": "2027-05-10"
+  }
+}
 ```
 
 ### `/me/languages`
