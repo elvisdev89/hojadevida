@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CourseCertificateController;
 use App\Http\Controllers\Api\V1\CourseController;
 use App\Http\Controllers\Api\V1\CvController;
+use App\Http\Controllers\Api\V1\CvPdfController;
 use App\Http\Controllers\Api\V1\CvReferenceController;
 use App\Http\Controllers\Api\V1\EducationController;
 use App\Http\Controllers\Api\V1\LanguageController;
@@ -57,6 +58,7 @@ Route::prefix('v1')->name('v1.')->group(function () {
             Route::delete('courses/{course}/certificate', [CourseCertificateController::class, 'destroy'])->name('courses.certificate.destroy');
 
             Route::get('cv', CvController::class)->name('cv.show');
+            Route::get('cv/pdf', CvPdfController::class)->name('cv.pdf');
         });
     });
 });

@@ -67,7 +67,7 @@ Leyenda de **Auth**: — público · 🔑 token
 | GET / POST | `/me/languages` | 🔑 | Listar y agregar idiomas ✅ |
 | PUT / DELETE | `/me/languages/{language}` | 🔑 | Editar y quitar un idioma ✅ |
 | GET | `/me/cv` | 🔑 | Hoja de vida consolidada ✅ |
-| GET | `/me/cv/pdf` | 🔑 | Descarga en PDF |
+| GET | `/me/cv/pdf` | 🔑 | Descarga en PDF ✅ |
 
 CRUD = `GET` (listar), `POST` (crear), `GET /{id}`, `PUT /{id}`, `DELETE /{id}`.
 
@@ -402,12 +402,12 @@ Idiomas que habla el usuario, elegidos del catálogo `GET /languages`. Cada uno 
 
 ### `GET /me/cv`
 
-Toda la hoja de vida en una sola respuesta. Será la base del PDF (Fase 5).
+Toda la hoja de vida en una sola respuesta.
 
 - Cada sección usa el mismo Resource y el mismo orden que su endpoint propio.
 - `email` es el correo de la cuenta, que se usa como dato de contacto.
 - `profile` es `null` si el usuario aún no lo ha llenado. Las secciones sin registros son `[]`.
-- Las relaciones se cargan con *eager loading* (`load()`): una consulta por sección, sin importar cuántos registros haya.
+- Las relaciones se cargan con *eager loading* en `User::loadCv()`: una consulta por sección, sin importar cuántos registros haya. `GET /me/cv/pdf` usa el mismo método.
 
 **200 OK**
 ```json
@@ -424,6 +424,19 @@ Toda la hoja de vida en una sola respuesta. Será la base del PDF (Fase 5).
   }
 }
 ```
+
+### `GET /me/cv/pdf`
+
+Descarga la hoja de vida en PDF (`Content-Type: application/pdf`, `Content-Disposition: attachment`). El nombre del archivo se forma con el nombre del usuario: `ana-perez-cv.pdf`.
+
+- Se genera con **dompdf** (`barryvdh/laravel-dompdf`) a partir de la vista Blade `resources/views/pdf/cv.blade.php`, con los mismos datos y el mismo orden que `GET /me/cv`.
+- Las secciones vacías se omiten. Los textos del usuario se escapan, y los saltos de línea se convierten en `<br>`.
+- dompdf no descarga recursos remotos (`enable_remote => false`), aunque el usuario escriba una URL en sus textos.
+- Los textos fijos de la plantilla están en inglés.
+
+**200 OK**: el archivo PDF.
+
+**404**: el usuario aún no ha creado su perfil.
 
 ### `GET /languages`
 
