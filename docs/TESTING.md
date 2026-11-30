@@ -47,6 +47,12 @@ composer analyse                       # Larastan (configuración en phpstan.neo
 
 Antes de cada commit: `composer lint && composer analyse && composer test`.
 
+## Trampas conocidas
+
+- **Archivos:** `Storage::fake('public')` en el `beforeEach` reemplaza el disco por uno temporal, y `UploadedFile::fake()->image()` genera imágenes reales (requiere la extensión `gd`). Las pruebas nunca tocan `storage/app/`.
+- **Relaciones en caché entre peticiones:** `Sanctum::actingAs($user)` reutiliza **la misma instancia** de `User` en todas las peticiones de una prueba. Si una petición lee `$user->profile`, la relación queda cargada, y la siguiente petición no ve los cambios hechos después en la base de datos. Prepara los datos antes de la primera petición, o separa los casos en pruebas distintas.
+- **Valores de un dataset que se crean al ejecutar la prueba** (archivos falsos, fechas con `now()`): escríbelos como closures, `'a GIF' => fn () => UploadedFile::fake()->image('a.gif')`. Pest las resuelve justo antes de cada caso.
+
 ## Larastan
 
 - Configuración: `api/phpstan.neon`, **nivel 5**, con `parseModelCastsMethod: true` para que Larastan lea el método `casts()` de los modelos. Sin esa opción, las fechas y los enums aparecerían como `string`. Analiza `app`, `database` y `routes`. `tests/` queda fuera, porque Pest usa `$this` dentro de closures.

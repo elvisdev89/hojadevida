@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Models\Profile;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @mixin Profile
@@ -29,6 +30,7 @@ class ProfileResource extends JsonResource
             'city' => $this->city,
             'summary' => $this->summary,
             'updated_at' => $this->updated_at,
+            'photo_url' => $this->photo_path ? Storage::disk('public')->url($this->photo_path) : null,
         ];
     }
 }

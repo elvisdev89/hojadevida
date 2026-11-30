@@ -45,7 +45,7 @@ Leyenda: [x] hecho · [ ] pendiente
 - [x] Hoja de vida consolidada
 
 ## Fase 5: Documentos
-- [ ] Foto de perfil
+- [x] Foto de perfil
 - [ ] Certificados adjuntos (disco privado)
 - [ ] Borrar la foto y los certificados al eliminar la cuenta (`DELETE /me`)
 - [ ] Plantilla Blade del CV

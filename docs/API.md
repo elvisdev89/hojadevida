@@ -56,7 +56,7 @@ Leyenda de **Auth**: — público · 🔑 token
 | Método | Ruta | Auth | Descripción |
 |---|---|---|---|
 | GET / PUT | `/me/profile` | 🔑 | Información personal ✅ |
-| POST / DELETE | `/me/profile/photo` | 🔑 | Foto de perfil |
+| POST / DELETE | `/me/profile/photo` | 🔑 | Foto de perfil ✅ |
 | CRUD | `/me/educations` | 🔑 | Formación académica ✅ |
 | CRUD | `/me/work-experiences` | 🔑 | Experiencia laboral ✅ |
 | CRUD | `/me/references` | 🔑 | Referencias ✅ |
@@ -177,6 +177,7 @@ Elimina **de forma irreversible** la cuenta, toda la hoja de vida y todos los to
     "address": "Calle 10 # 20-30",
     "city": "Medellín",
     "summary": "Backend developer.",
+    "photo_url": "http://localhost:8000/storage/photos/aB3x9K...jpg",
     "updated_at": "2026-11-26T15:00:00.000000Z"
   }
 }
@@ -200,6 +201,32 @@ Crea o **reemplaza** el perfil completo. Los campos opcionales que se omiten que
 **201 Created** si se creó · **200 OK** si se actualizó. El cuerpo es el mismo que en `GET`.
 
 **422**: datos inválidos o documento ya registrado por otro usuario.
+
+### `POST /me/profile/photo` 🔑
+
+Sube o **reemplaza** la foto de perfil. Se envía como `multipart/form-data`, con `POST` y no con `PUT`, porque PHP solo interpreta los archivos en peticiones `POST`.
+
+| Campo | Reglas |
+|---|---|
+| `photo` | Obligatorio. Imagen JPEG, PNG o WebP (se verifica el contenido, no la extensión). Máx. 2 MB y 4000×4000 px. SVG no permitido |
+
+- Se guarda en el disco `public` (`storage/app/public/photos/`) con un nombre aleatorio. La foto anterior se borra.
+- La respuesta trae `photo_url`; la ruta interna (`photo_path`) nunca se expone.
+- Requiere `php artisan storage:link` para que `/storage/...` sea accesible.
+
+**200 OK**: el perfil (igual que en `GET /me/profile`).
+
+**404**: el usuario aún no ha creado su perfil.
+
+**422**: archivo ausente o inválido.
+
+### `DELETE /me/profile/photo` 🔑
+
+Borra el archivo y deja `photo_url` en `null`.
+
+**204 No Content**, también si no había foto.
+
+**404**: el usuario aún no ha creado su perfil.
 
 ### Reglas comunes de los CRUD de la hoja de vida 🔑
 
