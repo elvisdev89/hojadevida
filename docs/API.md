@@ -152,7 +152,7 @@ Cambia la contraseña. **Revoca todos los demás tokens del usuario** y mantiene
 
 ### `DELETE /me` 🔑
 
-Elimina **de forma irreversible** la cuenta, toda la hoja de vida y todos los tokens del usuario, dentro de una transacción. Los idiomas del catálogo no se tocan.
+Elimina **de forma irreversible** la cuenta, toda la hoja de vida y todos los tokens del usuario, dentro de una transacción. Después del commit borra también la foto de perfil y los certificados. Los idiomas del catálogo no se tocan.
 
 **Body**: `password` (obligatorio, debe ser la contraseña actual).
 

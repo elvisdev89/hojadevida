@@ -1,9 +1,11 @@
 <?php
 
+use App\Models\Course;
 use App\Models\Language;
 use App\Models\Profile;
 use App\Models\Skill;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\PersonalAccessToken;
 
 beforeEach(function () {
@@ -70,6 +72,97 @@ test('the account is not deleted without the correct password', function (array 
     'wrong password' => [['password' => 'wrong-password1']],
     'missing password' => [[]],
 ]);
+
+// Files
+
+/**
+ * Give the user a profile photo and certificates on fake disks, as the upload endpoints would.
+ * Returns the paths that were created.
+ *
+ * @return array{photo: string, certificates: list<string>}
+ */
+function giveUserFiles(User $user, string $prefix): array
+{
+    $photo = "photos/{$prefix}.jpg";
+    Storage::disk('public')->put($photo, 'image');
+    $user->profile->photo_path = $photo;
+    $user->profile->save();
+
+    $certificates = [];
+    foreach ([1, 2] as $number) {
+        $path = "certificates/{$prefix}-{$number}.pdf";
+        Storage::disk('local')->put($path, 'pdf');
+
+        $course = Course::factory()->for($user)->create();
+        $course->certificate_path = $path;
+        $course->save();
+
+        $certificates[] = $path;
+    }
+
+    // A course without certificate must not break the deletion
+    Course::factory()->for($user)->create();
+
+    return ['photo' => $photo, 'certificates' => $certificates];
+}
+
+test('deleting the account also deletes the photo and the certificates', function () {
+    Storage::fake('public');
+    Storage::fake('local');
+    $files = giveUserFiles($this->user, 'mine');
+
+    $this->withToken($this->token)
+        ->deleteJson($this->url, ['password' => 'secret123'])
+        ->assertNoContent();
+
+    Storage::disk('public')->assertMissing($files['photo']);
+    foreach ($files['certificates'] as $certificate) {
+        Storage::disk('local')->assertMissing($certificate);
+    }
+});
+
+test('deleting the account keeps the files of other users', function () {
+    Storage::fake('public');
+    Storage::fake('local');
+    giveUserFiles($this->user, 'mine');
+    $otherFiles = giveUserFiles(User::factory()->has(Profile::factory())->create(), 'other');
+
+    $this->withToken($this->token)
+        ->deleteJson($this->url, ['password' => 'secret123'])
+        ->assertNoContent();
+
+    Storage::disk('public')->assertExists($otherFiles['photo']);
+    foreach ($otherFiles['certificates'] as $certificate) {
+        Storage::disk('local')->assertExists($certificate);
+    }
+});
+
+test('an account without profile or files can be deleted', function () {
+    Storage::fake('public');
+    Storage::fake('local');
+    $user = User::factory()->create(['password' => 'secret123']);
+
+    $this->withToken($user->createToken('api')->plainTextToken)
+        ->deleteJson($this->url, ['password' => 'secret123'])
+        ->assertNoContent();
+
+    $this->assertModelMissing($user);
+});
+
+test('no file is deleted when the password is wrong', function () {
+    Storage::fake('public');
+    Storage::fake('local');
+    $files = giveUserFiles($this->user, 'mine');
+
+    $this->withToken($this->token)
+        ->deleteJson($this->url, ['password' => 'wrong-password1'])
+        ->assertUnprocessable();
+
+    Storage::disk('public')->assertExists($files['photo']);
+    foreach ($files['certificates'] as $certificate) {
+        Storage::disk('local')->assertExists($certificate);
+    }
+});
 
 test('a guest cannot delete an account', function () {
     $this->deleteJson($this->url, ['password' => 'secret123'])->assertUnauthorized();

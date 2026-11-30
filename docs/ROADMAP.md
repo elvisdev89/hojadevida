@@ -47,7 +47,7 @@ Leyenda: [x] hecho · [ ] pendiente
 ## Fase 5: Documentos
 - [x] Foto de perfil
 - [x] Certificados adjuntos (disco privado)
-- [ ] Borrar la foto y los certificados al eliminar la cuenta (`DELETE /me`)
+- [x] Borrar la foto y los certificados al eliminar la cuenta (`DELETE /me`)
 - [ ] Plantilla Blade del CV
 - [ ] Generación y descarga del PDF (dompdf)
 
