@@ -24,6 +24,7 @@ class CourseResource extends JsonResource
             'institution' => $this->institution,
             'completed_at' => $this->completed_at->toDateString(),
             'expires_at' => $this->expires_at?->toDateString(),
+            'has_certificate' => $this->certificate_path !== null,
         ];
     }
 }

@@ -62,7 +62,7 @@ Leyenda de **Auth**: — público · 🔑 token
 | CRUD | `/me/references` | 🔑 | Referencias ✅ |
 | CRUD | `/me/skills` | 🔑 | Habilidades ✅ |
 | CRUD | `/me/courses` | 🔑 | Cursos y certificaciones ✅ |
-| GET | `/me/courses/{course}/certificate` | 🔑 | Descarga el certificado adjunto |
+| POST / GET / DELETE | `/me/courses/{course}/certificate` | 🔑 | Subir, descargar y borrar el certificado ✅ |
 | GET | `/languages` | — | Catálogo de idiomas ✅ |
 | GET / POST | `/me/languages` | 🔑 | Listar y agregar idiomas ✅ |
 | PUT / DELETE | `/me/languages/{language}` | 🔑 | Editar y quitar un idioma ✅ |
@@ -341,7 +341,7 @@ Modelo `CvReference` (tabla `cv_references`); parámetro de ruta: `{reference}`.
 | `completed_at` | Obligatoria, `Y-m-d`, no futura |
 | `expires_at` | Opcional, `Y-m-d`, **estrictamente posterior** a `completed_at`. Puede ser futura (certificación vigente) |
 
-El certificado adjunto (`certificate_path`) no se recibe en este CRUD: se sube aparte en la Fase 5.
+El certificado no se recibe en este CRUD: tiene sus propios endpoints (abajo). `has_certificate` indica si el curso tiene uno. `DELETE` del curso también borra su archivo.
 
 ```json
 {
@@ -350,10 +350,25 @@ El certificado adjunto (`certificate_path`) no se recibe en este CRUD: se sube a
     "name": "AWS Certified Developer",
     "institution": "Amazon Web Services",
     "completed_at": "2024-05-10",
-    "expires_at": "2027-05-10"
+    "expires_at": "2027-05-10",
+    "has_certificate": true
   }
 }
 ```
+
+### `/me/courses/{course}/certificate`
+
+El certificado se guarda en el disco **privado** `local` (`storage/app/private/certificates/`), con un nombre aleatorio. No tiene URL pública: solo se obtiene por `GET`, con token y siendo dueño del curso. Un curso de otro usuario responde **404** en los tres métodos.
+
+| Método | Descripción | Respuestas |
+|---|---|---|
+| `POST` | Sube o **reemplaza** el certificado (`multipart/form-data`). El anterior se borra | **200** con el curso · **422** |
+| `GET` | Descarga el archivo (`Content-Disposition: attachment`) con un nombre legible: `aws-certified-developer.pdf` | **200** · **404** si no tiene certificado |
+| `DELETE` | Borra el archivo; el curso se conserva | **204**, también si no había certificado |
+
+| Campo (`POST`) | Reglas |
+|---|---|
+| `certificate` | Obligatorio. PDF, JPG o PNG (se verifica el contenido). Máx. 5 MB |
 
 ### `/me/languages`
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CourseCertificateController;
 use App\Http\Controllers\Api\V1\CourseController;
 use App\Http\Controllers\Api\V1\CvController;
 use App\Http\Controllers\Api\V1\CvReferenceController;
@@ -51,6 +52,9 @@ Route::prefix('v1')->name('v1.')->group(function () {
             Route::apiResource('languages', UserLanguageController::class)->except('show');
 
             Route::apiResource('courses', CourseController::class);
+            Route::post('courses/{course}/certificate', [CourseCertificateController::class, 'store'])->name('courses.certificate.store');
+            Route::get('courses/{course}/certificate', [CourseCertificateController::class, 'show'])->name('courses.certificate.show');
+            Route::delete('courses/{course}/certificate', [CourseCertificateController::class, 'destroy'])->name('courses.certificate.destroy');
 
             Route::get('cv', CvController::class)->name('cv.show');
         });

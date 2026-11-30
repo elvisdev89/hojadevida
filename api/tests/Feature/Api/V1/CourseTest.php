@@ -46,6 +46,7 @@ test('a user can add a course', function () {
             'institution' => 'Amazon Web Services',
             'completed_at' => '2024-05-10',
             'expires_at' => '2027-05-10',
+            'has_certificate' => false,
         ]]);
 
     expect($this->user->courses()->count())->toBe(1);
