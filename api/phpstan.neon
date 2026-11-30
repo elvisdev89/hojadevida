@@ -3,6 +3,8 @@ includes:
 
 parameters:
     level: 5
+    # Read the casts() method of models, so date/enum attributes get their real types.
+    parseModelCastsMethod: true
     paths:
         - app
         - database

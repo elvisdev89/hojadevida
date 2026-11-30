@@ -120,10 +120,12 @@ Sin `name` (el nombre vive en `profiles`, una sola fuente) ni `remember_token` (
 | user_id | bigint unsigned | FK users, cascade |
 | language_id | bigint unsigned | FK languages, restrict |
 | level | varchar(10) | Enum `LanguageLevel` |
-| certification | varchar(150) | NULL (p. ej. "IELTS 7.0") |
+| certification | varchar(100) | NULL (p. ej. "IELTS 7.0") |
 | timestamps | | |
 
 Índice: `UNIQUE(user_id, language_id)`.
+
+Modelo pivote: `LanguageUser extends Pivot`, conectado con `->using(LanguageUser::class)` en `User::languages()`. Existe para convertir `level` en el enum `LanguageLevel` mediante `casts()`.
 
 ### courses
 | Columna | Tipo | Restricciones |

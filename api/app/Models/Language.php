@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Catalog of ISO 639-1 languages, loaded by a seeder.
+ *
+ * @property-read LanguageUser $pivot Only present when loaded through User::languages().
  */
 #[WithoutTimestamps]
 #[Fillable(['code', 'name'])]

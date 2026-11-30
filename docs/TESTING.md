@@ -49,7 +49,7 @@ Antes de cada commit: `composer lint && composer analyse && composer test`.
 
 ## Larastan
 
-- Configuración: `api/phpstan.neon`, **nivel 5**. Analiza `app`, `database` y `routes`. `tests/` queda fuera, porque Pest usa `$this` dentro de closures.
+- Configuración: `api/phpstan.neon`, **nivel 5**, con `parseModelCastsMethod: true` para que Larastan lea el método `casts()` de los modelos. Sin esa opción, las fechas y los enums aparecerían como `string`. Analiza `app`, `database` y `routes`. `tests/` queda fuera, porque Pest usa `$this` dentro de closures.
 - No se silencian errores con `@phpstan-ignore` ni con un *baseline*: se corrige la causa.
 - Ayuda a Larastan: PHPDoc genérico en las relaciones (`@return HasMany<Skill, $this>`), `@mixin Model` en los Resources y `@extends Factory<Model>` en las factories.
 

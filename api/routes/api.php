@@ -2,7 +2,15 @@
 
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CourseController;
+use App\Http\Controllers\Api\V1\CvReferenceController;
+use App\Http\Controllers\Api\V1\EducationController;
 use App\Http\Controllers\Api\V1\LanguageController;
+use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\SkillController;
+use App\Http\Controllers\Api\V1\UserLanguageController;
+use App\Http\Controllers\Api\V1\WorkExperienceController;
+use App\Http\Controllers\Api\V1\CvController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('v1.')->group(function () {
@@ -23,5 +31,25 @@ Route::prefix('v1')->name('v1.')->group(function () {
         Route::get('me', [AccountController::class, 'show'])->name('me.show');
         Route::delete('me', [AccountController::class, 'destroy'])->name('me.destroy');
         Route::put('me/password', [AccountController::class, 'updatePassword'])->name('me.password.update');
+
+        // CV sections
+        Route::prefix('me')->name('me.')->group(function () {
+            Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+            Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+
+            Route::apiResource('educations', EducationController::class);
+
+            Route::apiResource('work-experiences', WorkExperienceController::class);
+
+            Route::apiResource('references', CvReferenceController::class);
+
+            Route::apiResource('skills', SkillController::class);
+
+            Route::apiResource('languages', UserLanguageController::class)->except('show');
+
+            Route::apiResource('courses', CourseController::class);
+
+            Route::get('cv', CvController::class)->name('cv.show');
+        });
     });
 });

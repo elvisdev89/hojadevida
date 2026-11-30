@@ -55,18 +55,18 @@ Leyenda de **Auth**: — público · 🔑 token
 ### Hoja de vida
 | Método | Ruta | Auth | Descripción |
 |---|---|---|---|
-| GET / PUT | `/me/profile` | 🔑 | Información personal |
+| GET / PUT | `/me/profile` | 🔑 | Información personal ✅ |
 | POST / DELETE | `/me/profile/photo` | 🔑 | Foto de perfil |
-| CRUD | `/me/educations` | 🔑 | Formación académica |
-| CRUD | `/me/work-experiences` | 🔑 | Experiencia laboral |
-| CRUD | `/me/references` | 🔑 | Referencias |
-| CRUD | `/me/skills` | 🔑 | Habilidades |
-| CRUD | `/me/courses` | 🔑 | Cursos y certificaciones |
+| CRUD | `/me/educations` | 🔑 | Formación académica ✅ |
+| CRUD | `/me/work-experiences` | 🔑 | Experiencia laboral ✅ |
+| CRUD | `/me/references` | 🔑 | Referencias ✅ |
+| CRUD | `/me/skills` | 🔑 | Habilidades ✅ |
+| CRUD | `/me/courses` | 🔑 | Cursos y certificaciones ✅ |
 | GET | `/me/courses/{course}/certificate` | 🔑 | Descarga el certificado adjunto |
 | GET | `/languages` | — | Catálogo de idiomas ✅ |
-| GET / POST | `/me/languages` | 🔑 | Listar y agregar idiomas |
-| PUT / DELETE | `/me/languages/{language}` | 🔑 | Editar y quitar un idioma |
-| GET | `/me/cv` | 🔑 | Hoja de vida consolidada |
+| GET / POST | `/me/languages` | 🔑 | Listar y agregar idiomas ✅ |
+| PUT / DELETE | `/me/languages/{language}` | 🔑 | Editar y quitar un idioma ✅ |
+| GET | `/me/cv` | 🔑 | Hoja de vida consolidada ✅ |
 | GET | `/me/cv/pdf` | 🔑 | Descarga en PDF |
 
 CRUD = `GET` (listar), `POST` (crear), `GET /{id}`, `PUT /{id}`, `DELETE /{id}`.
@@ -161,6 +161,227 @@ Elimina **de forma irreversible** la cuenta, toda la hoja de vida y todos los to
 **422**: contraseña ausente o incorrecta. No se borra nada.
 
 **401**: sin token válido.
+
+### `GET /me/profile` 🔑
+
+**200 OK**: el perfil, o `{ "data": null }` si el usuario aún no lo ha llenado.
+```json
+{
+  "data": {
+    "first_name": "Ana",
+    "last_name": "Pérez",
+    "identification_type": "CC",
+    "identification_number": "1020304050",
+    "birth_date": "1995-04-20",
+    "phone": "+57 300 123 4567",
+    "address": "Calle 10 # 20-30",
+    "city": "Medellín",
+    "summary": "Backend developer.",
+    "updated_at": "2026-11-26T15:00:00.000000Z"
+  }
+}
+```
+
+### `PUT /me/profile` 🔑
+
+Crea o **reemplaza** el perfil completo. Los campos opcionales que se omiten quedan en `null`.
+
+| Campo | Reglas |
+|---|---|
+| `first_name`, `last_name` | Obligatorios, máx. 100 |
+| `identification_type` | Obligatorio: `CC`, `CE`, `TI`, `PA`, `PPT` |
+| `identification_number` | Obligatorio, alfanumérico, máx. 30. Se eliminan puntos, espacios y guiones, y se pasa a mayúsculas. Único por tipo de documento |
+| `birth_date` | Obligatorio, `Y-m-d`, edad entre 16 y 100 años |
+| `phone` | Obligatorio, máx. 30: dígitos, espacios, `+`, `-` y `()` |
+| `address` | Opcional, máx. 255 |
+| `city` | Obligatorio, máx. 100 |
+| `summary` | Opcional, máx. 2000 |
+
+**201 Created** si se creó · **200 OK** si se actualizó. El cuerpo es el mismo que en `GET`.
+
+**422**: datos inválidos o documento ya registrado por otro usuario.
+
+### Reglas comunes de los CRUD de la hoja de vida 🔑
+
+- Solo se listan y modifican los registros **del usuario autenticado**. El `user_id` nunca se toma del request.
+- Un registro de otro usuario responde **404**, no 403, para no revelar que el id existe (`Response::denyAsNotFound()` en la Policy).
+- `PUT` reemplaza el registro completo: los campos opcionales omitidos quedan en `null`.
+- `POST` → **201**, `GET`/`PUT` → **200**, `DELETE` → **204**.
+
+### `/me/educations`
+
+`GET` lista los registros con los estudios actuales primero y luego por `start_date` descendente.
+
+| Campo | Reglas |
+|---|---|
+| `institution`, `title` | Obligatorios, máx. 150 |
+| `level` | Obligatorio: `high_school`, `technical`, `technologist`, `undergraduate`, `specialization`, `master`, `doctorate` |
+| `start_date` | Obligatorio, `Y-m-d`, no futura |
+| `is_current` | Obligatorio, booleano |
+| `end_date` | `Y-m-d`, no futura, `>= start_date`. **Obligatoria** si `is_current = false`, **prohibida** si `is_current = true` |
+| `description` | Opcional, máx. 2000 |
+
+```json
+{
+  "data": {
+    "id": 7,
+    "institution": "Universidad de Antioquia",
+    "title": "Systems Engineering",
+    "level": "undergraduate",
+    "start_date": "2015-02-01",
+    "end_date": "2020-06-30",
+    "is_current": false,
+    "description": "Thesis on distributed systems."
+  }
+}
+```
+
+### `/me/work-experiences`
+
+Parámetro de ruta: `{work_experience}`. `GET` lista los registros con los empleos actuales primero y luego por `start_date` descendente.
+
+| Campo | Reglas |
+|---|---|
+| `company`, `position` | Obligatorios, máx. 150 |
+| `start_date`, `is_current`, `end_date` | Las mismas reglas que en `/me/educations` |
+| `responsibilities` | Obligatorio, máx. 2000 |
+| `achievements` | Opcional, máx. 2000 |
+
+```json
+{
+  "data": {
+    "id": 3,
+    "company": "Acme S.A.S.",
+    "position": "Backend Developer",
+    "start_date": "2019-03-01",
+    "end_date": "2023-08-31",
+    "is_current": false,
+    "responsibilities": "Design and maintain REST APIs.",
+    "achievements": "Reduced response times by 40%."
+  }
+}
+```
+
+### `/me/references`
+
+Modelo `CvReference` (tabla `cv_references`); parámetro de ruta: `{reference}`. `GET` lista primero las referencias profesionales y luego por `full_name`.
+
+| Campo | Reglas |
+|---|---|
+| `full_name` | Obligatorio, máx. 150 |
+| `type` | Obligatorio: `personal`, `professional` |
+| `company`, `position` | Máx. 150. **Obligatorios** si `type = professional`, opcionales si es `personal` |
+| `phone` | Obligatorio, máx. 30: dígitos, espacios, `+`, `-` y `()` |
+| `email` | Opcional, email válido, máx. 255. Se guarda sin espacios y en minúsculas |
+
+```json
+{
+  "data": {
+    "id": 4,
+    "full_name": "Carlos Gómez",
+    "type": "professional",
+    "company": "Acme S.A.S.",
+    "position": "Engineering Manager",
+    "phone": "+57 300 765 4321",
+    "email": "carlos@example.com"
+  }
+}
+```
+
+### `/me/skills`
+
+`GET` lista las habilidades ordenadas por `category` y luego por `name`.
+
+| Campo | Reglas |
+|---|---|
+| `name` | Obligatorio, máx. 100. **Único entre las habilidades del usuario**, sin distinguir mayúsculas ("PHP" = "php"). Otro usuario sí puede usar el mismo nombre |
+| `category` | Obligatorio: `technical`, `soft`, `tool`, `other` |
+| `level` | Obligatorio: `basic`, `intermediate`, `advanced`, `expert` |
+
+**422** si el usuario ya tiene una habilidad con ese nombre. Al editar, la habilidad puede conservar su propio nombre.
+
+```json
+{ "data": { "id": 12, "name": "Laravel", "category": "technical", "level": "advanced" } }
+```
+
+### `/me/courses`
+
+`GET` lista los cursos con el más reciente primero (`completed_at` descendente).
+
+| Campo | Reglas |
+|---|---|
+| `name`, `institution` | Obligatorios, máx. 150 |
+| `completed_at` | Obligatoria, `Y-m-d`, no futura |
+| `expires_at` | Opcional, `Y-m-d`, **estrictamente posterior** a `completed_at`. Puede ser futura (certificación vigente) |
+
+El certificado adjunto (`certificate_path`) no se recibe en este CRUD: se sube aparte en la Fase 5.
+
+```json
+{
+  "data": {
+    "id": 5,
+    "name": "AWS Certified Developer",
+    "institution": "Amazon Web Services",
+    "completed_at": "2024-05-10",
+    "expires_at": "2027-05-10"
+  }
+}
+```
+
+### `/me/languages`
+
+Idiomas que habla el usuario, elegidos del catálogo `GET /languages`. Cada uno se guarda como una fila de la tabla pivote `language_user` (modelo `LanguageUser`), con su nivel y su certificación. No hay `GET /me/languages/{language}`.
+
+- `{language}` es el **id del idioma en el catálogo**, no el id de la fila del pivote.
+- `PUT` y `DELETE` sobre un idioma que el usuario no habla responden **404**, incluso con datos inválidos.
+- `DELETE` solo quita el idioma de la hoja de vida; el idioma sigue en el catálogo.
+- `GET` lista los idiomas ordenados por `name`.
+
+**`POST /me/languages`**
+| Campo | Reglas |
+|---|---|
+| `language_id` | Obligatorio, debe existir en el catálogo. El usuario no puede agregar dos veces el mismo idioma |
+| `level` | Obligatorio: `A1`, `A2`, `B1`, `B2`, `C1`, `C2`, `native` |
+| `certification` | Opcional, máx. 100 |
+
+**`PUT /me/languages/{language}`**: `level` y `certification` con las mismas reglas. El idioma no se puede cambiar: para eso se quita y se agrega otro.
+
+```json
+{
+  "data": {
+    "id": 1,
+    "code": "en",
+    "name": "English",
+    "level": "B2",
+    "certification": "IELTS"
+  }
+}
+```
+
+### `GET /me/cv`
+
+Toda la hoja de vida en una sola respuesta. Será la base del PDF (Fase 5).
+
+- Cada sección usa el mismo Resource y el mismo orden que su endpoint propio.
+- `email` es el correo de la cuenta, que se usa como dato de contacto.
+- `profile` es `null` si el usuario aún no lo ha llenado. Las secciones sin registros son `[]`.
+- Las relaciones se cargan con *eager loading* (`load()`): una consulta por sección, sin importar cuántos registros haya.
+
+**200 OK**
+```json
+{
+  "data": {
+    "email": "ana@example.com",
+    "profile": { "first_name": "Ana", "last_name": "Pérez", "...": "..." },
+    "educations": [ { "id": 7, "institution": "Universidad de Antioquia", "...": "..." } ],
+    "work_experiences": [],
+    "references": [],
+    "skills": [],
+    "languages": [],
+    "courses": []
+  }
+}
+```
 
 ### `GET /languages`
 
