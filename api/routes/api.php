@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\SkillController;
 use App\Http\Controllers\Api\V1\UserLanguageController;
 use App\Http\Controllers\Api\V1\WorkExperienceController;
+use App\Http\Controllers\Api\V1\CvController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('v1.')->group(function () {
@@ -47,6 +48,8 @@ Route::prefix('v1')->name('v1.')->group(function () {
             Route::apiResource('languages', UserLanguageController::class)->except('show');
 
             Route::apiResource('courses', CourseController::class);
+
+            Route::get('cv', CvController::class)->name('cv.show');
         });
     });
 });

@@ -42,7 +42,7 @@ Leyenda: [x] hecho · [ ] pendiente
 - [x] Habilidades
 - [x] Idiomas (desde el catálogo)
 - [x] Cursos y certificaciones
-- [ ] Hoja de vida consolidada
+- [x] Hoja de vida consolidada
 
 ## Fase 5: Documentos
 - [ ] Foto de perfil
@@ -55,6 +55,7 @@ Leyenda: [x] hecho · [ ] pendiente
 - [ ] Cobertura de código
 - [ ] Subir el nivel de Larastan
 - [ ] Refactorizaciones
+  - [ ] Llevar el orden de cada sección a un *local scope* del modelo (hoy está repetido en cada `index` y en `CvController`)
 
 ## Fase 7: CI/CD y despliegue
 - [ ] Workflow de Pint y Larastan

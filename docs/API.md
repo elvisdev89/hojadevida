@@ -66,7 +66,7 @@ Leyenda de **Auth**: — público · 🔑 token
 | GET | `/languages` | — | Catálogo de idiomas ✅ |
 | GET / POST | `/me/languages` | 🔑 | Listar y agregar idiomas ✅ |
 | PUT / DELETE | `/me/languages/{language}` | 🔑 | Editar y quitar un idioma ✅ |
-| GET | `/me/cv` | 🔑 | Hoja de vida consolidada |
+| GET | `/me/cv` | 🔑 | Hoja de vida consolidada ✅ |
 | GET | `/me/cv/pdf` | 🔑 | Descarga en PDF |
 
 CRUD = `GET` (listar), `POST` (crear), `GET /{id}`, `PUT /{id}`, `DELETE /{id}`.
@@ -354,6 +354,31 @@ Idiomas que habla el usuario, elegidos del catálogo `GET /languages`. Cada uno 
     "name": "English",
     "level": "B2",
     "certification": "IELTS"
+  }
+}
+```
+
+### `GET /me/cv`
+
+Toda la hoja de vida en una sola respuesta. Será la base del PDF (Fase 5).
+
+- Cada sección usa el mismo Resource y el mismo orden que su endpoint propio.
+- `email` es el correo de la cuenta, que se usa como dato de contacto.
+- `profile` es `null` si el usuario aún no lo ha llenado. Las secciones sin registros son `[]`.
+- Las relaciones se cargan con *eager loading* (`load()`): una consulta por sección, sin importar cuántos registros haya.
+
+**200 OK**
+```json
+{
+  "data": {
+    "email": "ana@example.com",
+    "profile": { "first_name": "Ana", "last_name": "Pérez", "...": "..." },
+    "educations": [ { "id": 7, "institution": "Universidad de Antioquia", "...": "..." } ],
+    "work_experiences": [],
+    "references": [],
+    "skills": [],
+    "languages": [],
+    "courses": []
   }
 }
 ```
