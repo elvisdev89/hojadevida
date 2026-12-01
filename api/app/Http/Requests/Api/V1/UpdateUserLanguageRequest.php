@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Enums\LanguageLevel;
+use App\Models\Language;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -14,8 +15,15 @@ class UpdateUserLanguageRequest extends FormRequest
      */
     public function authorize(): bool
     {
+        $language = $this->route('language');
+
+        // Route model binding already turned {language} into a Language: this check lets Larastan know it
+        if (! $language instanceof Language) {
+            return false;
+        }
+
         // 404 if the user does not speak this language (same behaviour as the other CV sections)
-        $this->user()->languages()->findOrFail($this->route('language')->id);
+        $this->user()->languages()->findOrFail($language->id);
 
         return true;
     }

@@ -8,6 +8,7 @@ use App\Http\Resources\ProfileResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class ProfilePhotoController extends Controller
 {
@@ -17,7 +18,11 @@ class ProfilePhotoController extends Controller
         $profile = $request->user()->profile()->firstOrFail();
         $oldPath = $profile->photo_path;
 
-        $profile->photo_path = $request->file('photo')->store('photos', 'public');
+        $path = $request->file('photo')->store('photos', 'public');
+        if ($path === false) {
+            throw new RuntimeException('The profile photo could not be stored');
+        }
+        $profile->photo_path = $path;
         $profile->save();
 
         // Delete the old file only after the new one is saved

@@ -10,6 +10,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CourseCertificateController extends Controller
@@ -18,7 +19,11 @@ class CourseCertificateController extends Controller
     {
         $oldPath = $course->certificate_path;
 
-        $course->certificate_path = $request->file('certificate')->store('certificates', 'local');
+        $path = $request->file('certificate')->store('certificates', 'local');
+        if ($path === false) {
+            throw new RuntimeException('The file could not be stored.');
+        }
+        $course->certificate_path = $path;
         $course->save();
 
         if ($oldPath) {

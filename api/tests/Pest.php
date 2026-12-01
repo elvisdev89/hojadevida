@@ -1,6 +1,9 @@
 <?php
 
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Mockery\MockInterface;
 use Tests\TestCase;
 
 /*
@@ -44,7 +47,18 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Replace a disk with one whose writes fail, as a full disk or wrong permissions would.
+ * Storage::fake() cannot simulate this: its writes always succeed.
+ * The returned mock also fails the test if anything tries to delete a file.
+ */
+function failingDisk(string $name): MockInterface
 {
-    // ..
+    $disk = Mockery::mock(FilesystemAdapter::class);
+    $disk->shouldReceive('putFileAs')->andReturn(false);
+    $disk->shouldNotReceive('delete');
+
+    Storage::set($name, $disk);
+
+    return $disk;
 }
