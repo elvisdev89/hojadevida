@@ -70,11 +70,27 @@ test('the template shows every section of the CV', function () {
         ->assertSeeInOrder(['Ana', 'Pérez', 'ana@example.com', 'Medellín'])
         ->assertSeeInOrder(['Profile', 'Backend developer.'])
         ->assertSeeInOrder(['Work experience', 'Backend Developer', 'Acme S.A.S.'])
-        ->assertSeeInOrder(['Education', 'Universidad de Antioquia', 'High School'])
+        ->assertSeeInOrder(['Education', 'Universidad de Antioquia', 'High school'])
         ->assertSeeInOrder(['Courses and certifications', 'AWS Certified Developer'])
-        ->assertSeeInOrder(['Skills', 'Technical:', 'Laravel (expert)'])
-        ->assertSeeInOrder(['Languages', 'English:', 'B2', 'IELTS'])
+        ->assertSeeInOrder(['Skills', 'Technical:', 'Laravel (Expert)'])
+        ->assertSeeInOrder(['Languages', 'English:', 'B2 (Upper intermediate)', 'IELTS'])
         ->assertSeeInOrder(['References', 'Carlos Gómez']);
+});
+
+test('the template shows enum labels instead of the stored values', function () {
+    Profile::factory()->for($this->user)->create();
+    Education::factory()->for($this->user)->create(['level' => 'undergraduate']);
+    Skill::factory()->for($this->user)->create(['name' => 'Teamwork', 'category' => 'soft', 'level' => 'advanced']);
+    $this->user->languages()->attach(Language::factory()->create(['name' => 'Spanish']), ['level' => LanguageLevel::Native]);
+
+    renderCvTemplate($this->user)
+        ->assertSee("Bachelor's degree")
+        ->assertSee('Soft skills:')
+        ->assertSee('Teamwork (Advanced)')
+        ->assertSee('Spanish:</strong> Native', false)
+        ->assertDontSee('undergraduate')
+        ->assertDontSee('(advanced)')
+        ->assertDontSee('native<', false);
 });
 
 test('empty sections are left out of the template', function () {

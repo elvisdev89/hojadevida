@@ -50,7 +50,7 @@ Leyenda: [x] hecho · [ ] pendiente
 - [x] Borrar la foto y los certificados al eliminar la cuenta (`DELETE /me`)
 - [x] Plantilla Blade del CV
 - [x] Generación y descarga del PDF (dompdf)
-- [ ] Nombres legibles de los enums en el PDF (`label()`)
+- [x] Nombres legibles de los enums en el PDF (`label()`)
 - [ ] Foto de perfil en el PDF
 
 ## Fase 6: Pruebas y calidad

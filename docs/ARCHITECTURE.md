@@ -67,6 +67,7 @@ api/app/
 | 10 | dompdf para PDF | Browsershot (Chrome headless) | Solo PHP; despliegue simple |
 | 11 | Sin recuperación de contraseña ni verificación de correo (por ahora) | Flujo forgot/reset y verificación | Decisión de alcance; sí hay cambio de contraseña. No se envían correos |
 | 12 | Código, rutas y mensajes en inglés | Español | Convención del proyecto |
+| 13 | Nombres legibles con un método `label()` (`match`) en cada enum | Archivos de traducción (`lang/`) o `str()->headline()` | Un solo idioma por ahora; `match` falla si falta un *case*. La API sigue devolviendo el valor (`expert`) y el frontend decide cómo mostrarlo |
 
 ## Seguridad
 

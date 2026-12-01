@@ -56,7 +56,7 @@
                     <td class="title">{{ $education->title }} · {{ $education->institution }}</td>
                     <td class="date">{{ $education->start_date->format('M Y') }} – {{ $education->is_current ? 'Present' : $education->end_date?->format('M Y') }}</td>
                 </tr></table>
-                <p class="muted">{{ str($education->level->value)->headline() }}</p>
+                <p class="muted">{{ $education->level->label() }}</p>
                 @if ($education->description)
                     <p>{!! nl2br(e($education->description)) !!}</p>
                 @endif
@@ -80,10 +80,10 @@
 
     @if ($user->skills->isNotEmpty())
         <h2>Skills</h2>
-        @foreach ($user->skills->groupBy(fn ($skill) => $skill->category->value) as $category => $skills)
+        @foreach ($user->skills->groupBy(fn ($skill) => $skill->category->value) as $skills)
             <p>
-                <strong>{{ str($category)->headline() }}:</strong>
-                {{ $skills->map(fn ($skill) => $skill->name.' ('.$skill->level->value.')')->join(', ') }}
+                <strong>{{ $skills->first()->category->label() }}:</strong>
+                {{ $skills->map(fn ($skill) => $skill->name.' ('.$skill->level->label().')')->join(', ') }}
             </p>
         @endforeach
     @endif
@@ -92,7 +92,7 @@
         <h2>Languages</h2>
         @foreach ($user->languages as $language)
             <p>
-                <strong>{{ $language->name }}:</strong> {{ $language->pivot->level->value }}@if ($language->pivot->certification) · {{ $language->pivot->certification }}@endif
+                <strong>{{ $language->name }}:</strong> {{ $language->pivot->level->label() }}@if ($language->pivot->certification) · {{ $language->pivot->certification }}@endif
             </p>
         @endforeach
     @endif
