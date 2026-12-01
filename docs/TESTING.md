@@ -47,6 +47,16 @@ composer analyse                       # Larastan (configuración en phpstan.neo
 
 Antes de cada commit: `composer lint && composer analyse && composer test`.
 
+## Trampas conocidas
+
+- **Archivos:** `Storage::fake('public')` en el `beforeEach` reemplaza el disco por uno temporal, y `UploadedFile::fake()->image()` genera imágenes reales (requiere la extensión `gd`). Las pruebas nunca tocan `storage/app/`.
+- **Relaciones en caché entre peticiones:** `Sanctum::actingAs($user)` reutiliza **la misma instancia** de `User` en todas las peticiones de una prueba. Si una petición lee `$user->profile`, la relación queda cargada, y la siguiente petición no ve los cambios hechos después en la base de datos. Prepara los datos antes de la primera petición, o separa los casos en pruebas distintas.
+- **Valores de un dataset que se crean al ejecutar la prueba** (archivos falsos, fechas con `now()`): escríbelos como closures, `'a GIF' => fn () => UploadedFile::fake()->image('a.gif')`. Pest las resuelve justo antes de cada caso.
+- **Probar el PDF:** el contenido de un PDF es binario y está comprimido, así que no se busca texto en él. Hay tres técnicas, según lo que se quiera comprobar:
+  - **La plantilla**: `$this->view('pdf.cv', [...])` renderiza el HTML sin dompdf.
+  - **Los datos que el controlador pasa a la vista**: `View::composer('pdf.cv', fn ($view) => ...)` los captura durante la descarga.
+  - **Que dompdf funcionó**: comprobar que la respuesta empieza con `%PDF-`, y que contiene `/Subtype /Image` cuando hay una imagen.
+
 ## Larastan
 
 - Configuración: `api/phpstan.neon`, **nivel 5**, con `parseModelCastsMethod: true` para que Larastan lea el método `casts()` de los modelos. Sin esa opción, las fechas y los enums aparecerían como `string`. Analiza `app`, `database` y `routes`. `tests/` queda fuera, porque Pest usa `$this` dentro de closures.

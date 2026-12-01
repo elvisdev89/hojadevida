@@ -45,11 +45,13 @@ Leyenda: [x] hecho · [ ] pendiente
 - [x] Hoja de vida consolidada
 
 ## Fase 5: Documentos
-- [ ] Foto de perfil
-- [ ] Certificados adjuntos (disco privado)
-- [ ] Borrar la foto y los certificados al eliminar la cuenta (`DELETE /me`)
-- [ ] Plantilla Blade del CV
-- [ ] Generación y descarga del PDF (dompdf)
+- [x] Foto de perfil
+- [x] Certificados adjuntos (disco privado)
+- [x] Borrar la foto y los certificados al eliminar la cuenta (`DELETE /me`)
+- [x] Plantilla Blade del CV
+- [x] Generación y descarga del PDF (dompdf)
+- [x] Nombres legibles de los enums en el PDF (`label()`)
+- [x] Foto de perfil en el PDF (data URI)
 
 ## Fase 6: Pruebas y calidad
 - [ ] Cobertura de código

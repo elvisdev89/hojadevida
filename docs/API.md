@@ -56,18 +56,18 @@ Leyenda de **Auth**: — público · 🔑 token
 | Método | Ruta | Auth | Descripción |
 |---|---|---|---|
 | GET / PUT | `/me/profile` | 🔑 | Información personal ✅ |
-| POST / DELETE | `/me/profile/photo` | 🔑 | Foto de perfil |
+| POST / DELETE | `/me/profile/photo` | 🔑 | Foto de perfil ✅ |
 | CRUD | `/me/educations` | 🔑 | Formación académica ✅ |
 | CRUD | `/me/work-experiences` | 🔑 | Experiencia laboral ✅ |
 | CRUD | `/me/references` | 🔑 | Referencias ✅ |
 | CRUD | `/me/skills` | 🔑 | Habilidades ✅ |
 | CRUD | `/me/courses` | 🔑 | Cursos y certificaciones ✅ |
-| GET | `/me/courses/{course}/certificate` | 🔑 | Descarga el certificado adjunto |
+| POST / GET / DELETE | `/me/courses/{course}/certificate` | 🔑 | Subir, descargar y borrar el certificado ✅ |
 | GET | `/languages` | — | Catálogo de idiomas ✅ |
 | GET / POST | `/me/languages` | 🔑 | Listar y agregar idiomas ✅ |
 | PUT / DELETE | `/me/languages/{language}` | 🔑 | Editar y quitar un idioma ✅ |
 | GET | `/me/cv` | 🔑 | Hoja de vida consolidada ✅ |
-| GET | `/me/cv/pdf` | 🔑 | Descarga en PDF |
+| GET | `/me/cv/pdf` | 🔑 | Descarga en PDF ✅ |
 
 CRUD = `GET` (listar), `POST` (crear), `GET /{id}`, `PUT /{id}`, `DELETE /{id}`.
 
@@ -152,7 +152,7 @@ Cambia la contraseña. **Revoca todos los demás tokens del usuario** y mantiene
 
 ### `DELETE /me` 🔑
 
-Elimina **de forma irreversible** la cuenta, toda la hoja de vida y todos los tokens del usuario, dentro de una transacción. Los idiomas del catálogo no se tocan.
+Elimina **de forma irreversible** la cuenta, toda la hoja de vida y todos los tokens del usuario, dentro de una transacción. Después del commit borra también la foto de perfil y los certificados. Los idiomas del catálogo no se tocan.
 
 **Body**: `password` (obligatorio, debe ser la contraseña actual).
 
@@ -177,6 +177,7 @@ Elimina **de forma irreversible** la cuenta, toda la hoja de vida y todos los to
     "address": "Calle 10 # 20-30",
     "city": "Medellín",
     "summary": "Backend developer.",
+    "photo_url": "http://localhost:8000/storage/photos/aB3x9K...jpg",
     "updated_at": "2026-11-26T15:00:00.000000Z"
   }
 }
@@ -200,6 +201,32 @@ Crea o **reemplaza** el perfil completo. Los campos opcionales que se omiten que
 **201 Created** si se creó · **200 OK** si se actualizó. El cuerpo es el mismo que en `GET`.
 
 **422**: datos inválidos o documento ya registrado por otro usuario.
+
+### `POST /me/profile/photo` 🔑
+
+Sube o **reemplaza** la foto de perfil. Se envía como `multipart/form-data`, con `POST` y no con `PUT`, porque PHP solo interpreta los archivos en peticiones `POST`.
+
+| Campo | Reglas |
+|---|---|
+| `photo` | Obligatorio. Imagen JPEG, PNG o WebP (se verifica el contenido, no la extensión). Máx. 2 MB y 4000×4000 px. SVG no permitido |
+
+- Se guarda en el disco `public` (`storage/app/public/photos/`) con un nombre aleatorio. La foto anterior se borra.
+- La respuesta trae `photo_url`; la ruta interna (`photo_path`) nunca se expone.
+- Requiere `php artisan storage:link` para que `/storage/...` sea accesible.
+
+**200 OK**: el perfil (igual que en `GET /me/profile`).
+
+**404**: el usuario aún no ha creado su perfil.
+
+**422**: archivo ausente o inválido.
+
+### `DELETE /me/profile/photo` 🔑
+
+Borra el archivo y deja `photo_url` en `null`.
+
+**204 No Content**, también si no había foto.
+
+**404**: el usuario aún no ha creado su perfil.
 
 ### Reglas comunes de los CRUD de la hoja de vida 🔑
 
@@ -314,7 +341,7 @@ Modelo `CvReference` (tabla `cv_references`); parámetro de ruta: `{reference}`.
 | `completed_at` | Obligatoria, `Y-m-d`, no futura |
 | `expires_at` | Opcional, `Y-m-d`, **estrictamente posterior** a `completed_at`. Puede ser futura (certificación vigente) |
 
-El certificado adjunto (`certificate_path`) no se recibe en este CRUD: se sube aparte en la Fase 5.
+El certificado no se recibe en este CRUD: tiene sus propios endpoints (abajo). `has_certificate` indica si el curso tiene uno. `DELETE` del curso también borra su archivo.
 
 ```json
 {
@@ -323,10 +350,25 @@ El certificado adjunto (`certificate_path`) no se recibe en este CRUD: se sube a
     "name": "AWS Certified Developer",
     "institution": "Amazon Web Services",
     "completed_at": "2024-05-10",
-    "expires_at": "2027-05-10"
+    "expires_at": "2027-05-10",
+    "has_certificate": true
   }
 }
 ```
+
+### `/me/courses/{course}/certificate`
+
+El certificado se guarda en el disco **privado** `local` (`storage/app/private/certificates/`), con un nombre aleatorio. No tiene URL pública: solo se obtiene por `GET`, con token y siendo dueño del curso. Un curso de otro usuario responde **404** en los tres métodos.
+
+| Método | Descripción | Respuestas |
+|---|---|---|
+| `POST` | Sube o **reemplaza** el certificado (`multipart/form-data`). El anterior se borra | **200** con el curso · **422** |
+| `GET` | Descarga el archivo (`Content-Disposition: attachment`) con un nombre legible: `aws-certified-developer.pdf` | **200** · **404** si no tiene certificado |
+| `DELETE` | Borra el archivo; el curso se conserva | **204**, también si no había certificado |
+
+| Campo (`POST`) | Reglas |
+|---|---|
+| `certificate` | Obligatorio. PDF, JPG o PNG (se verifica el contenido). Máx. 5 MB |
 
 ### `/me/languages`
 
@@ -360,12 +402,12 @@ Idiomas que habla el usuario, elegidos del catálogo `GET /languages`. Cada uno 
 
 ### `GET /me/cv`
 
-Toda la hoja de vida en una sola respuesta. Será la base del PDF (Fase 5).
+Toda la hoja de vida en una sola respuesta.
 
 - Cada sección usa el mismo Resource y el mismo orden que su endpoint propio.
 - `email` es el correo de la cuenta, que se usa como dato de contacto.
 - `profile` es `null` si el usuario aún no lo ha llenado. Las secciones sin registros son `[]`.
-- Las relaciones se cargan con *eager loading* (`load()`): una consulta por sección, sin importar cuántos registros haya.
+- Las relaciones se cargan con *eager loading* en `User::loadCv()`: una consulta por sección, sin importar cuántos registros haya. `GET /me/cv/pdf` usa el mismo método.
 
 **200 OK**
 ```json
@@ -382,6 +424,20 @@ Toda la hoja de vida en una sola respuesta. Será la base del PDF (Fase 5).
   }
 }
 ```
+
+### `GET /me/cv/pdf`
+
+Descarga la hoja de vida en PDF (`Content-Type: application/pdf`, `Content-Disposition: attachment`). El nombre del archivo se forma con el nombre del usuario: `ana-perez-cv.pdf`.
+
+- Se genera con **dompdf** (`barryvdh/laravel-dompdf`) a partir de la vista Blade `resources/views/pdf/cv.blade.php`, con los mismos datos y el mismo orden que `GET /me/cv`.
+- Las secciones vacías se omiten. Los textos del usuario se escapan, y los saltos de línea se convierten en `<br>`.
+- dompdf no descarga recursos remotos (`enable_remote => false`), aunque el usuario escriba una URL en sus textos.
+- Los textos fijos de la plantilla están en inglés. Los valores de los enums se muestran con su `label()` (`Bachelor's degree`, `B2 (Upper intermediate)`), no con el valor guardado.
+- Si el perfil tiene foto, aparece en el encabezado. El controlador la lee del disco `public` y la incrusta como **data URI** (`data:image/jpeg;base64,...`), así dompdf no necesita acceso remoto. Si el archivo no existe en el disco, el PDF se genera sin foto.
+
+**200 OK**: el archivo PDF.
+
+**404**: el usuario aún no ha creado su perfil.
 
 ### `GET /languages`
 

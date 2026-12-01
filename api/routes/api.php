@@ -2,15 +2,18 @@
 
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CourseCertificateController;
 use App\Http\Controllers\Api\V1\CourseController;
+use App\Http\Controllers\Api\V1\CvController;
+use App\Http\Controllers\Api\V1\CvPdfController;
 use App\Http\Controllers\Api\V1\CvReferenceController;
 use App\Http\Controllers\Api\V1\EducationController;
 use App\Http\Controllers\Api\V1\LanguageController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\ProfilePhotoController;
 use App\Http\Controllers\Api\V1\SkillController;
 use App\Http\Controllers\Api\V1\UserLanguageController;
 use App\Http\Controllers\Api\V1\WorkExperienceController;
-use App\Http\Controllers\Api\V1\CvController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('v1.')->group(function () {
@@ -36,6 +39,8 @@ Route::prefix('v1')->name('v1.')->group(function () {
         Route::prefix('me')->name('me.')->group(function () {
             Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
             Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+            Route::post('profile/photo', [ProfilePhotoController::class, 'store'])->name('profile.photo.store');
+            Route::delete('profile/photo', [ProfilePhotoController::class, 'destroy'])->name('profile.photo.destroy');
 
             Route::apiResource('educations', EducationController::class);
 
@@ -48,8 +53,12 @@ Route::prefix('v1')->name('v1.')->group(function () {
             Route::apiResource('languages', UserLanguageController::class)->except('show');
 
             Route::apiResource('courses', CourseController::class);
+            Route::post('courses/{course}/certificate', [CourseCertificateController::class, 'store'])->name('courses.certificate.store');
+            Route::get('courses/{course}/certificate', [CourseCertificateController::class, 'show'])->name('courses.certificate.show');
+            Route::delete('courses/{course}/certificate', [CourseCertificateController::class, 'destroy'])->name('courses.certificate.destroy');
 
             Route::get('cv', CvController::class)->name('cv.show');
+            Route::get('cv/pdf', CvPdfController::class)->name('cv.pdf');
         });
     });
 });

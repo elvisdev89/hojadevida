@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class CourseController extends Controller
 {
@@ -62,6 +63,9 @@ class CourseController extends Controller
     public function destroy(Course $course): Response
     {
         Gate::authorize('delete', $course);
+        if ($course->certificate_path) {
+            Storage::disk('local')->delete($course->certificate_path);
+        }
         $course->delete();
 
         return response()->noContent();
