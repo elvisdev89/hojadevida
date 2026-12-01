@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CvPdfController extends Controller
@@ -22,6 +23,30 @@ class CvPdfController extends Controller
 
         $filename = Str::slug($user->profile->first_name.' '.$user->profile->last_name).'-cv.pdf';
 
-        return Pdf::loadView('pdf.cv', ['user' => $user])->download($filename);
+        return Pdf::loadView('pdf.cv', [
+            'user' => $user,
+            'photo' => $this->photoDataUri($user->profile->photo_path),
+        ])->download($filename);
+    }
+
+    /**
+     * Embed the photo in the HTML as a data URI, so dompdf does not need remote access
+     * (enable_remote stays false) and it works with any disk.
+     */
+    private function photoDataUri(?string $path): ?string
+    {
+        if ($path === null) {
+            return null;
+        }
+
+        $disk = Storage::disk('public');
+        $contents = $disk->get($path);
+
+        // The file is missing on disk: generate the PDF without the photo instead of failing
+        if ($contents === null) {
+            return null;
+        }
+
+        return 'data:'.$disk->mimeType($path).';base64,'.base64_encode($contents);
     }
 }

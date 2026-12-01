@@ -19,13 +19,22 @@
         td { vertical-align: top; padding: 0; }
         .title { font-weight: bold; }
         .date { width: 32%; text-align: right; color: #666; }
+        .photo { width: 3cm; text-align: right; }
+        .photo img { width: 2.6cm; }
     </style>
 </head>
 <body>
-    <h1>{{ $profile->first_name }} {{ $profile->last_name }}</h1>
-    <p class="muted">
-        {{ $user->email }} · {{ $profile->phone }} · {{ $profile->city }}@if ($profile->address) · {{ $profile->address }}@endif
-    </p>
+    <table><tr>
+        <td>
+            <h1>{{ $profile->first_name }} {{ $profile->last_name }}</h1>
+            <p class="muted">
+                {{ $user->email }} · {{ $profile->phone }} · {{ $profile->city }}@if ($profile->address) · {{ $profile->address }}@endif
+            </p>
+        </td>
+        @if ($photo)
+            <td class="photo"><img src="{{ $photo }}" alt=""></td>
+        @endif
+    </tr></table>
 
     @if ($profile->summary)
         <h2>Profile</h2>

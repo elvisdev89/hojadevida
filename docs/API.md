@@ -432,7 +432,8 @@ Descarga la hoja de vida en PDF (`Content-Type: application/pdf`, `Content-Dispo
 - Se genera con **dompdf** (`barryvdh/laravel-dompdf`) a partir de la vista Blade `resources/views/pdf/cv.blade.php`, con los mismos datos y el mismo orden que `GET /me/cv`.
 - Las secciones vacías se omiten. Los textos del usuario se escapan, y los saltos de línea se convierten en `<br>`.
 - dompdf no descarga recursos remotos (`enable_remote => false`), aunque el usuario escriba una URL en sus textos.
-- Los textos fijos de la plantilla están en inglés.
+- Los textos fijos de la plantilla están en inglés. Los valores de los enums se muestran con su `label()` (`Bachelor's degree`, `B2 (Upper intermediate)`), no con el valor guardado.
+- Si el perfil tiene foto, aparece en el encabezado. El controlador la lee del disco `public` y la incrusta como **data URI** (`data:image/jpeg;base64,...`), así dompdf no necesita acceso remoto. Si el archivo no existe en el disco, el PDF se genera sin foto.
 
 **200 OK**: el archivo PDF.
 

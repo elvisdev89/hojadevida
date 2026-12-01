@@ -51,7 +51,7 @@ Leyenda: [x] hecho · [ ] pendiente
 - [x] Plantilla Blade del CV
 - [x] Generación y descarga del PDF (dompdf)
 - [x] Nombres legibles de los enums en el PDF (`label()`)
-- [ ] Foto de perfil en el PDF
+- [x] Foto de perfil en el PDF (data URI)
 
 ## Fase 6: Pruebas y calidad
 - [ ] Cobertura de código
