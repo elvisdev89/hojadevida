@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Http\Request;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -14,9 +15,9 @@ class CvPdfController extends Controller
     /**
      * Handle the incoming request.
      */
-    public function __invoke(Request $request): Response
+    public function __invoke(#[CurrentUser] User $user): Response
     {
-        $user = $request->user()->loadCv();
+        $user = $user->loadCv();
 
         // A CV without a name makes no sense: the profile must exist first
         abort_if($user->profile == null, 404);

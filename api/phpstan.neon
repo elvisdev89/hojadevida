@@ -2,7 +2,7 @@ includes:
     - vendor/larastan/larastan/extension.neon
 
 parameters:
-    level: 5
+    level: 8
     # Read the casts() method of models, so date/enum attributes get their real types.
     parseModelCastsMethod: true
     paths:

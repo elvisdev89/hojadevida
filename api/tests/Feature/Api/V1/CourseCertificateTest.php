@@ -3,6 +3,7 @@
 use App\Models\Course;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 
@@ -194,4 +195,19 @@ test('a guest cannot manage certificates', function () {
     ])->assertUnauthorized();
     $this->getJson(route('v1.me.courses.certificate.show', $course))->assertUnauthorized();
     $this->deleteJson(route('v1.me.courses.certificate.destroy', $course))->assertUnauthorized();
+});
+
+// Storage failures
+
+test('a storage failure responds 500 and keeps the current certificate', function () {
+    Exceptions::fake();
+    $course = attachCertificate(Course::factory()->for($this->user)->create(), 'certificates/current.pdf');
+    failingDisk('local');
+
+    $this->postJson(route('v1.me.courses.certificate.store', $course), [
+        'certificate' => UploadedFile::fake()->create('aws.pdf', 300, 'application/pdf'),
+    ])->assertInternalServerError();
+
+    expect($course->fresh()->certificate_path)->toBe('certificates/current.pdf');
+    Exceptions::assertReported(RuntimeException::class);
 });

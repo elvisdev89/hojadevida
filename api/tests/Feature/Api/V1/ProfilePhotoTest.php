@@ -3,6 +3,7 @@
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 
@@ -150,4 +151,21 @@ test('a guest cannot manage a profile photo', function () {
     $this->postJson(route('v1.me.profile.photo.store'), ['photo' => UploadedFile::fake()->image('me.jpg')])
         ->assertUnauthorized();
     $this->deleteJson(route('v1.me.profile.photo.destroy'))->assertUnauthorized();
+});
+
+// Storage failures
+
+test('a storage failure responds 500 and keeps the current photo', function () {
+    Exceptions::fake();
+    $profile = Profile::factory()->for($this->user)->create();
+    $profile->photo_path = 'photos/current.jpg';
+    $profile->save();
+    failingDisk('public');
+
+    $this->postJson(route('v1.me.profile.photo.store'), ['photo' => UploadedFile::fake()->image('me.jpg')])
+        ->assertInternalServerError();
+
+    // Before the fix, false was saved in photo_path and the response was 200
+    expect($profile->fresh()->photo_path)->toBe('photos/current.jpg');
+    Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'The profile photo could not be stored');
 });

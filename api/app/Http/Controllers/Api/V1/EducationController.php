@@ -7,7 +7,8 @@ use App\Http\Requests\Api\V1\StoreEducationRequest;
 use App\Http\Requests\Api\V1\UpdateEducationRequest;
 use App\Http\Resources\EducationResource;
 use App\Models\Education;
-use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -17,9 +18,9 @@ class EducationController extends Controller
     /**
      * List the authenticated users education, current studies first.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(#[CurrentUser] User $user): AnonymousResourceCollection
     {
-        $educations = $request->user()->educations()
+        $educations = $user->educations()
             ->orderByDesc('is_current')
             ->orderByDesc('start_date')
             ->get();
@@ -30,9 +31,9 @@ class EducationController extends Controller
     /**
      * Add education to the authenticated user's CV.
      */
-    public function store(StoreEducationRequest $request): EducationResource
+    public function store(StoreEducationRequest $request, #[CurrentUser] User $user): EducationResource
     {
-        $education = $request->user()->educations()->create($request->validated());
+        $education = $user->educations()->create($request->validated());
 
         return new EducationResource($education);
     }

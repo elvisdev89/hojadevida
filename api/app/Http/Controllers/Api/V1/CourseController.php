@@ -7,7 +7,8 @@ use App\Http\Requests\Api\V1\StoreCourseRequest;
 use App\Http\Requests\Api\V1\UpdateCourseRequest;
 use App\Http\Resources\CourseResource;
 use App\Models\Course;
-use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -18,9 +19,9 @@ class CourseController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(#[CurrentUser] User $user): AnonymousResourceCollection
     {
-        $courses = $request->user()->courses()
+        $courses = $user->courses()
             ->orderByDesc('completed_at')
             ->get();
 
@@ -30,9 +31,9 @@ class CourseController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCourseRequest $request): CourseResource
+    public function store(StoreCourseRequest $request, #[CurrentUser] User $user): CourseResource
     {
-        $course = $request->user()->courses()->create($request->validated());
+        $course = $user->courses()->create($request->validated());
 
         return new CourseResource($course);
     }

@@ -7,7 +7,8 @@ use App\Http\Requests\Api\V1\StoreCvReferenceRequest;
 use App\Http\Requests\Api\V1\UpdateCvReferenceRequest;
 use App\Http\Resources\CvReferenceResource;
 use App\Models\CvReference;
-use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -17,9 +18,9 @@ class CvReferenceController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(#[CurrentUser] User $user): AnonymousResourceCollection
     {
-        $references = $request->user()->cvReferences()
+        $references = $user->cvReferences()
             ->orderBy('type', 'desc')
             ->orderBy('full_name')
             ->get();
@@ -30,9 +31,9 @@ class CvReferenceController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCvReferenceRequest $request): CvReferenceResource
+    public function store(StoreCvReferenceRequest $request, #[CurrentUser] User $user): CvReferenceResource
     {
-        $reference = $request->user()->cvReferences()->create($request->validated());
+        $reference = $user->cvReferences()->create($request->validated());
 
         return new CvReferenceResource($reference);
     }

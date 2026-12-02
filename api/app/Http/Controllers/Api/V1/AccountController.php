@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\DeleteAccountRequest;
 use App\Http\Requests\Api\V1\UpdatePasswordRequest;
 use App\Http\Resources\UserResource;
-use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -16,18 +17,16 @@ class AccountController extends Controller
     /**
      * Show the authenticated user.
      */
-    public function show(Request $request): UserResource
+    public function show(#[CurrentUser] User $user): UserResource
     {
-        return new UserResource($request->user());
+        return new UserResource($user);
     }
 
     /**
      * Change the password and log out every other device.
      */
-    public function updatePassword(UpdatePasswordRequest $request): Response
+    public function updatePassword(UpdatePasswordRequest $request, #[CurrentUser] User $user): Response
     {
-        $user = $request->user();
-
         $user->update(['password' => $request->validated('password')]);
 
         $user->tokens()
@@ -40,10 +39,8 @@ class AccountController extends Controller
     /**
      * Delete the account with all of its data and tokens.
      */
-    public function destroy(DeleteAccountRequest $request): Response
+    public function destroy(DeleteAccountRequest $request, #[CurrentUser] User $user): Response
     {
-        $user = $request->user();
-
         // Collect the file paths first: the rows are removed by MySQL cascades, not by Eloquent
         $photo = $user->profile?->photo_path;
         $certificates = $user->courses()->whereNotNull('certificate_path')->pluck('certificate_path')->all();

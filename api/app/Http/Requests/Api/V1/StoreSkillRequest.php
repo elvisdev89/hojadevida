@@ -4,6 +4,8 @@ namespace App\Http\Requests\Api\V1;
 
 use App\Enums\SkillCategory;
 use App\Enums\SkillLevel;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,13 +25,13 @@ class StoreSkillRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+    public function rules(#[CurrentUser] User $user): array
     {
         return [
             'name' => [
                 'required', 'string', 'max:100',
                 Rule::unique('skills')
-                    ->where('user_id', $this->user()->id)
+                    ->where('user_id', $user->id)
                     ->ignore($this->route('skill')),
             ],
             'category' => [

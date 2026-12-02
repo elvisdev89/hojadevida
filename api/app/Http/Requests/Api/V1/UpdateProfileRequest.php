@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Enums\IdentificationType;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -26,7 +28,7 @@ class UpdateProfileRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+    public function rules(#[CurrentUser] User $user): array
     {
         return [
             'first_name' => ['required', 'string', 'max:100'],
@@ -40,7 +42,7 @@ class UpdateProfileRequest extends FormRequest
                 // Unique per document type, ignoring the user's own profile.
                 Rule::unique('profiles')
                     ->where('identification_type', $this->input('identification_type'))
-                    ->ignore($this->user()->id, 'user_id'),
+                    ->ignore($user->id, 'user_id'),
             ],
             'birth_date' => [
                 'required',
