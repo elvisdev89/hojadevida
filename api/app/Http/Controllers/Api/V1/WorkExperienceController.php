@@ -6,8 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreWorkExperienceRequest;
 use App\Http\Requests\Api\V1\UpdateWorkExperienceRequest;
 use App\Http\Resources\WorkExperienceResource;
+use App\Models\User;
 use App\Models\WorkExperience;
-use Illuminate\Http\Request;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -17,9 +18,9 @@ class WorkExperienceController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(#[CurrentUser] User $user): AnonymousResourceCollection
     {
-        $experiences = $request->user()->workExperiences()
+        $experiences = $user->workExperiences()
             ->orderByDesc('is_current')
             ->orderByDesc('start_date')
             ->get();
@@ -30,9 +31,9 @@ class WorkExperienceController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreWorkExperienceRequest $request): WorkExperienceResource
+    public function store(StoreWorkExperienceRequest $request, #[CurrentUser] User $user): WorkExperienceResource
     {
-        $workExperience = $request->user()->workExperiences()->create($request->validated());
+        $workExperience = $user->workExperiences()->create($request->validated());
 
         return new WorkExperienceResource($workExperience);
     }

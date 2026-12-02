@@ -4,6 +4,8 @@ namespace App\Http\Requests\Api\V1;
 
 use App\Enums\LanguageLevel;
 use App\Models\Language;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -13,7 +15,7 @@ class UpdateUserLanguageRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      */
-    public function authorize(): bool
+    public function authorize(#[CurrentUser] User $user): bool
     {
         $language = $this->route('language');
 
@@ -23,7 +25,7 @@ class UpdateUserLanguageRequest extends FormRequest
         }
 
         // 404 if the user does not speak this language (same behaviour as the other CV sections)
-        $this->user()->languages()->findOrFail($language->id);
+        $user->languages()->findOrFail($language->id);
 
         return true;
     }

@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Enums\LanguageLevel;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -22,13 +24,13 @@ class StoreUserLanguageRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+    public function rules(#[CurrentUser] User $user): array
     {
         return [
             'language_id' => [
                 'required', 'integer',
                 Rule::exists('languages', 'id'),
-                Rule::unique('language_user')->where('user_id', $this->user()->id),
+                Rule::unique('language_user')->where('user_id', $user->id),
             ],
             'level' => ['required', Rule::enum(LanguageLevel::class)],
             'certification' => ['nullable', 'string', 'max:100'],

@@ -7,44 +7,45 @@ use App\Http\Requests\Api\V1\StoreUserLanguageRequest;
 use App\Http\Requests\Api\V1\UpdateUserLanguageRequest;
 use App\Http\Resources\UserLanguageResource;
 use App\Models\Language;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 
 class UserLanguageController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(#[CurrentUser] User $user): AnonymousResourceCollection
     {
-        $languages = $request->user()->languages()
+        $languages = $user->languages()
             ->orderBy('name')
             ->get();
 
         return UserLanguageResource::collection($languages);
     }
 
-    public function store(StoreUserLanguageRequest $request): JsonResponse
+    public function store(StoreUserLanguageRequest $request, #[CurrentUser] User $user): JsonResponse
     {
         $data = $request->validated();
-        $request->user()->languages()->attach($data['language_id'], Arr::except($data, 'language_id'));
+        $user->languages()->attach($data['language_id'], Arr::except($data, 'language_id'));
 
-        $language = $request->user()->languages()->findOrFail($data['language_id']);
+        $language = $user->languages()->findOrFail($data['language_id']);
 
         return (new UserLanguageResource($language))->response()->setStatusCode(201);
     }
 
-    public function update(UpdateUserLanguageRequest $request, Language $language): UserLanguageResource
+    public function update(UpdateUserLanguageRequest $request, #[CurrentUser] User $user, Language $language): UserLanguageResource
     {
-        $request->user()->languages()->updateExistingPivot($language->id, $request->validated());
+        $user->languages()->updateExistingPivot($language->id, $request->validated());
 
-        return new UserLanguageResource($request->user()->languages()->findOrFail($language->id));
+        return new UserLanguageResource($user->languages()->findOrFail($language->id));
     }
 
-    public function destroy(Request $request, Language $language): Response
+    public function destroy(#[CurrentUser] User $user, Language $language): Response
     {
-        $request->user()->languages()->findOrFail($language->id);
-        $request->user()->languages()->detach($language->id);
+        $user->languages()->findOrFail($language->id);
+        $user->languages()->detach($language->id);
 
         return response()->noContent();
     }

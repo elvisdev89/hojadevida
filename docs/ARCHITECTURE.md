@@ -68,6 +68,7 @@ api/app/
 | 11 | Sin recuperación de contraseña ni verificación de correo (por ahora) | Flujo forgot/reset y verificación | Decisión de alcance; sí hay cambio de contraseña. No se envían correos |
 | 12 | Código, rutas y mensajes en inglés | Español | Convención del proyecto |
 | 13 | Nombres legibles con un método `label()` (`match`) en cada enum | Archivos de traducción (`lang/`) o `str()->headline()` | Un solo idioma por ahora; `match` falla si falta un *case*. La API sigue devolviendo el valor (`expert`) y el frontend decide cómo mostrarlo |
+| 14 | Usuario autenticado con `#[CurrentUser] User $user` | `$request->user()` | Tipo `User` sin `null` (Larastan nivel 8). El método declara solo lo que necesita. Si una ruta olvidara `auth:sanctum`, falla con un error en vez de un `null` silencioso |
 
 ## Seguridad
 

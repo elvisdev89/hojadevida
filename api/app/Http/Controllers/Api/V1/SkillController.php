@@ -7,7 +7,8 @@ use App\Http\Requests\Api\V1\StoreSkillRequest;
 use App\Http\Requests\Api\V1\UpdateSkillRequest;
 use App\Http\Resources\SkillResource;
 use App\Models\Skill;
-use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -17,9 +18,9 @@ class SkillController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(#[CurrentUser] User $user): AnonymousResourceCollection
     {
-        $skills = $request->user()->skills()
+        $skills = $user->skills()
             ->orderBy('category')
             ->orderBy('name')
             ->get();
@@ -30,9 +31,9 @@ class SkillController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreSkillRequest $request): SkillResource
+    public function store(StoreSkillRequest $request, #[CurrentUser] User $user): SkillResource
     {
-        $skill = $request->user()->skills()->create($request->validated());
+        $skill = $user->skills()->create($request->validated());
 
         return new SkillResource($skill);
     }

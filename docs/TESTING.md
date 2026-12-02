@@ -60,11 +60,12 @@ Antes de cada commit: `composer lint && composer analyse && composer test`.
 
 ## Larastan
 
-- Configuración: `api/phpstan.neon`, **nivel 7**, con `parseModelCastsMethod: true` para que Larastan lea el método `casts()` de los modelos. Sin esa opción, las fechas y los enums aparecerían como `string`. Analiza `app`, `database` y `routes`. `tests/` queda fuera, porque Pest usa `$this` dentro de closures.
+- Configuración: `api/phpstan.neon`, **nivel 8**, con `parseModelCastsMethod: true` para que Larastan lea el método `casts()` de los modelos. Sin esa opción, las fechas y los enums aparecerían como `string`. Analiza `app`, `database` y `routes`. `tests/` queda fuera, porque Pest usa `$this` dentro de closures.
 - No se silencian errores con `@phpstan-ignore` ni con un *baseline*: se corrige la causa.
 - Ayuda a Larastan: PHPDoc genérico en las relaciones (`@return HasMany<Skill, $this>`), `@mixin Model` en los Resources y `@extends Factory<Model>` en las factories.
-- **Estrechar tipos (*type narrowing*)**: cuando un valor puede ser de varios tipos (`string|false`, `object|string|null`), se comprueba con un `if` + `throw`/`return` (`$path === false`, `instanceof Language`). Debajo del `if`, Larastan conoce el tipo exacto. Los helpers `throw_if()` y `abort_if()` **no** estrechan el tipo.
-- Historial: nivel 5 → 7 (Fase 6). El nivel 7 encontró un bug real: `store()` devuelve `false` si el disco falla, y se guardaba `false` en la base de datos con una respuesta 200.
+- **Estrechar tipos (*type narrowing*)**: cuando un valor puede ser de varios tipos (`string|false`, `object|string|null`), se comprueba con un `if` + `throw`/`return` (`$path === false`, `instanceof Language`). Debajo del `if`, Larastan conoce el tipo exacto. `abort_if()` y `throw_if()` también estrechan el tipo. Su PHPDoc declara un retorno `never` cuando la condición es `true` (`@return ($condition is true ? never : ...)`), y PHPStan lo usa.
+- **Usuario autenticado**: `#[CurrentUser] User $user` en lugar de `$request->user()`, que es `User|null`. Funciona en los métodos del controlador y en `authorize()` y `rules()` de los Form Requests, porque Laravel los llama a través del contenedor.
+- Historial: nivel 5 → 7 → 8 (Fase 6). El nivel 7 encontró un bug real: `store()` devuelve `false` si el disco falla, y se guardaba `false` en la base de datos con una respuesta 200.
 - Larastan no reemplaza las pruebas: no detecta errores cuando un parámetro está declarado como `mixed`. Por ejemplo, `findOrFail($model)` en una relación `BelongsToMany` pasa el análisis, pero falla al ejecutarse.
 
 ## Rendimiento (entorno local)

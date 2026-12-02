@@ -57,7 +57,7 @@ Leyenda: [x] hecho · [ ] pendiente
 - [ ] Cobertura de código
 - [ ] Subir el nivel de Larastan
   - [x] Nivel 7 (manejo de `store()` cuando el disco falla)
-  - [ ] Nivel 8 (`#[CurrentUser]` en lugar de `$request->user()`)
+  - [x] Nivel 8 (`#[CurrentUser]` en lugar de `$request->user()`)
 - [ ] Refactorizaciones
   - [ ] Llevar el orden de cada sección a un *local scope* del modelo (hoy está repetido en cada `index` y en `CvController`)
 
