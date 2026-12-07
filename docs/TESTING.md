@@ -57,6 +57,34 @@ Antes de cada commit: `composer lint && composer analyse && composer test`.
 - **Estado (Fase 6):** 100 % (565 líneas). La única línea sin cubrir era una rama defensiva inalcanzable en `UpdateUserLanguageRequest` (`if (! $language instanceof Language) return false;`). Se reemplazó por `abort_unless(...)`, que se lee mejor y responde 404, coherente con el resto.
 - **Límite de la métrica:** la cobertura de **líneas** dice qué se *ejecutó*, no qué se *verificó*. Un `abort_unless` en una línea cuenta como cubierto aunque su condición nunca haya sido falsa. Para medir si las pruebas detectan cambios en el código existe el *mutation testing*.
 
+## Integración continua (GitHub Actions)
+
+El workflow `.github/workflows/ci.yml` (en la raíz del monorepo) se ejecuta en cada **pull request** y en cada **push a `main`**. Tiene dos jobs que corren en paralelo, cada uno en una máquina Ubuntu 24.04 limpia:
+
+| Job | Qué hace | Duración aprox. |
+|---|---|---|
+| **Pint and Larastan** | `vendor/bin/pint --test` y `composer analyse`. No necesita `.env` ni base de datos | ~30 s |
+| **Tests** | Levanta un contenedor **MySQL 8.0** (`services`) con la base `hojadevida_test`, crea `.env` desde `.env.example`, genera `APP_KEY` y ejecuta `composer test:coverage` (PCOV, mínimo 95 %) | ~50 s |
+
+- **PHP:** se instala con la acción `shivammathur/setup-php@v2` (PHP 8.3 + extensiones `mbstring, dom, fileinfo, gd, pdo_mysql`). Es de un tercero, pero es el estándar de facto: la usan Laravel, Pest y PHPStan.
+- **Conexión a MySQL:** las variables `DB_*` del job tienen prioridad sobre `.env`, porque Laravel no sobrescribe variables de entorno ya definidas. `DB_DATABASE` viene de `phpunit.xml`, igual que en local. La contraseña `password` en texto plano es aceptable: la base es desechable y solo existe durante el job.
+- **Caché:** `actions/cache` guarda `~/.cache/composer` con una clave basada en el hash de `api/composer.lock`, así que solo se descargan paquetes cuando cambian las dependencias.
+- **Permisos:** `permissions: contents: read` (mínimo privilegio para el `GITHUB_TOKEN`).
+- **Ver resultados:** en el PR (comprobaciones "CI / Pint and Larastan" y "CI / Tests") o en la pestaña **Actions** del repositorio.
+
+### Protección de `main`
+
+Un **ruleset** de GitHub (Settings → Rules → Rulesets, nombre `main`) convierte la CI en obligatoria. No vive en el código: se configura en la web.
+
+| Regla | Efecto |
+|---|---|
+| Restrict deletions | No se puede borrar `main` |
+| Block force pushes | No se puede reescribir el historial de `main` |
+| Require a pull request (0 aprobaciones) | Todo cambio entra por PR; no hay push directo. Son 0 aprobaciones porque hay un solo desarrollador y GitHub no permite aprobar el propio PR |
+| Require status checks (`Pint and Larastan`, `Tests`) + ramas actualizadas | El merge solo se habilita con la CI en verde y con la rama al día respecto a `main` |
+
+La lista de *bypass* está vacía: las reglas aplican también al dueño del repositorio. Si se renombra un job en `ci.yml`, hay que actualizar el nombre de la comprobación en el ruleset. Si no, GitHub esperaría para siempre una comprobación que ya no existe.
+
 ## Trampas conocidas
 
 - **Archivos:** `Storage::fake('public')` en el `beforeEach` reemplaza el disco por uno temporal, y `UploadedFile::fake()->image()` genera imágenes reales (requiere la extensión `gd`). Las pruebas nunca tocan `storage/app/`.

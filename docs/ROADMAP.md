@@ -62,9 +62,9 @@ Leyenda: [x] hecho · [ ] pendiente
   - [x] Llevar el orden de cada sección a un *local scope* `ordered()` del modelo (antes estaba repetido en cada `index` y en `User::loadCv()`)
 
 ## Fase 7: CI/CD y despliegue
-- [ ] Workflow de Pint y Larastan
-- [ ] Workflow de pruebas con MySQL
-- [ ] Protección de la rama `main`
+- [x] Workflow de Pint y Larastan (`.github/workflows/ci.yml`, job `quality`)
+- [x] Workflow de pruebas con MySQL (mismo archivo, job `tests`: MySQL 8.0 como service, cobertura mínima 95 %)
+- [x] Protección de la rama `main` (ruleset: PR obligatorio y CI en verde)
 - [ ] Preparación para producción
 - [ ] Despliegue automatizado
 
