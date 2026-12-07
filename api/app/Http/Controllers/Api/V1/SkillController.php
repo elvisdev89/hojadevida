@@ -21,8 +21,7 @@ class SkillController extends Controller
     public function index(#[CurrentUser] User $user): AnonymousResourceCollection
     {
         $skills = $user->skills()
-            ->orderBy('category')
-            ->orderBy('name')
+            ->ordered()
             ->get();
 
         return SkillResource::collection($skills);

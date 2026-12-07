@@ -19,7 +19,7 @@ class UserLanguageController extends Controller
     public function index(#[CurrentUser] User $user): AnonymousResourceCollection
     {
         $languages = $user->languages()
-            ->orderBy('name')
+            ->ordered()
             ->get();
 
         return UserLanguageResource::collection($languages);

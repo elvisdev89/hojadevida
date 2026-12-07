@@ -21,8 +21,7 @@ class WorkExperienceController extends Controller
     public function index(#[CurrentUser] User $user): AnonymousResourceCollection
     {
         $experiences = $user->workExperiences()
-            ->orderByDesc('is_current')
-            ->orderByDesc('start_date')
+            ->ordered()
             ->get();
 
         return WorkExperienceResource::collection($experiences);

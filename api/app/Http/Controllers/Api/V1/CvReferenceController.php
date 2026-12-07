@@ -21,8 +21,7 @@ class CvReferenceController extends Controller
     public function index(#[CurrentUser] User $user): AnonymousResourceCollection
     {
         $references = $user->cvReferences()
-            ->orderBy('type', 'desc')
-            ->orderBy('full_name')
+            ->ordered()
             ->get();
 
         return CvReferenceResource::collection($references);

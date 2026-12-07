@@ -14,6 +14,6 @@ class LanguageController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return LanguageResource::collection(Language::orderBy('name')->get());
+        return LanguageResource::collection(Language::query()->ordered()->get());
     }
 }

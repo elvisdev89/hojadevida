@@ -21,8 +21,7 @@ class EducationController extends Controller
     public function index(#[CurrentUser] User $user): AnonymousResourceCollection
     {
         $educations = $user->educations()
-            ->orderByDesc('is_current')
-            ->orderByDesc('start_date')
+            ->ordered()
             ->get();
 
         return EducationResource::collection($educations);

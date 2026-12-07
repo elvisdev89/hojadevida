@@ -114,12 +114,12 @@ class User extends Authenticatable
     {
         return $this->load([
             'profile',
-            'educations' => fn ($query) => $query->orderByDesc('is_current')->orderByDesc('start_date'),
-            'workExperiences' => fn ($query) => $query->orderByDesc('is_current')->orderByDesc('start_date'),
-            'cvReferences' => fn ($query) => $query->orderByDesc('type')->orderBy('full_name'),
-            'skills' => fn ($query) => $query->orderBy('category')->orderBy('name'),
-            'languages' => fn ($query) => $query->orderBy('name'),
-            'courses' => fn ($query) => $query->orderByDesc('completed_at'),
+            'educations' => fn ($query) => $query->ordered(),
+            'workExperiences' => fn ($query) => $query->ordered(),
+            'cvReferences' => fn ($query) => $query->ordered(),
+            'skills' => fn ($query) => $query->ordered(),
+            'languages' => fn ($query) => $query->ordered(),
+            'courses' => fn ($query) => $query->ordered(),
         ]);
     }
 }
