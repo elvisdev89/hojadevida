@@ -1,0 +1,28 @@
+version: 2
+
+updates:
+  # PHP dependencies of the Laravel project (monorepo: it lives in /api)
+  - package-ecosystem: composer
+    directory: /api
+    schedule:
+      interval: weekly
+      day: monday
+    # Minor and patch updates in a single PR; majors arrive one by one
+    groups:
+      composer:
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: chore
+      include: scope
+
+  # Versions of the actions used in .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: chore
+      include: scope
