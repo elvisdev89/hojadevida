@@ -43,9 +43,19 @@ composer test                          # todas las pruebas
 php8.3 artisan test --filter=Language  # solo las que coinciden con el nombre
 composer lint                          # Pint: corrige el formato
 composer analyse                       # Larastan (configuración en phpstan.neon)
+composer test:coverage                 # pruebas + cobertura; falla si baja de 95 %
+php8.3 artisan test --coverage-html=coverage   # reporte HTML línea por línea en api/coverage/
 ```
 
 Antes de cada commit: `composer lint && composer analyse && composer test`.
+
+## Cobertura de código
+
+- **Driver:** PCOV (`sudo apt install php8.3-pcov`). Es una extensión del sistema, no un paquete de Composer. Se eligió frente a Xdebug porque solo mide cobertura y casi no agrega tiempo. Comprobar que está activo: `php8.3 --ri pcov`.
+- **Qué se mide:** solo `app/`. Lo indica el bloque `<source>` de `api/phpunit.xml`, y PCOV detecta la misma carpeta (`pcov.directory`) al ejecutarse desde `api/`.
+- **Mínimo: 95 %** (`--min=95` en el script `test:coverage`). No se exige 100 %, porque cada línea pesa ~0.18 % y eso empujaría a escribir pruebas solo para "pintar" líneas. Con 95 % se detecta una funcionalidad subida sin pruebas.
+- **Estado (Fase 6):** 100 % (565 líneas). La única línea sin cubrir era una rama defensiva inalcanzable en `UpdateUserLanguageRequest` (`if (! $language instanceof Language) return false;`). Se reemplazó por `abort_unless(...)`, que se lee mejor y responde 404, coherente con el resto.
+- **Límite de la métrica:** la cobertura de **líneas** dice qué se *ejecutó*, no qué se *verificó*. Un `abort_unless` en una línea cuenta como cubierto aunque su condición nunca haya sido falsa. Para medir si las pruebas detectan cambios en el código existe el *mutation testing*.
 
 ## Trampas conocidas
 

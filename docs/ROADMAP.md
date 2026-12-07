@@ -54,8 +54,8 @@ Leyenda: [x] hecho · [ ] pendiente
 - [x] Foto de perfil en el PDF (data URI)
 
 ## Fase 6: Pruebas y calidad
-- [ ] Cobertura de código
-- [ ] Subir el nivel de Larastan
+- [x] Cobertura de código (PCOV, 100 %, mínimo 95 % con `composer test:coverage`)
+- [x] Subir el nivel de Larastan (5 → 8; los niveles 9 y 10 quedan opcionales)
   - [x] Nivel 7 (manejo de `store()` cuando el disco falla)
   - [x] Nivel 8 (`#[CurrentUser]` en lugar de `$request->user()`)
 - [ ] Refactorizaciones

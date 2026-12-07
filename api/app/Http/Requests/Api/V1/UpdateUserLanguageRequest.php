@@ -20,9 +20,7 @@ class UpdateUserLanguageRequest extends FormRequest
         $language = $this->route('language');
 
         // Route model binding already turned {language} into a Language: this check lets Larastan know it
-        if (! $language instanceof Language) {
-            return false;
-        }
+        abort_unless($language instanceof Language, 404);
 
         // 404 if the user does not speak this language (same behaviour as the other CV sections)
         $user->languages()->findOrFail($language->id);
