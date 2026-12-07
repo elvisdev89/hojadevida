@@ -59,7 +59,7 @@ Leyenda: [x] hecho · [ ] pendiente
   - [x] Nivel 7 (manejo de `store()` cuando el disco falla)
   - [x] Nivel 8 (`#[CurrentUser]` en lugar de `$request->user()`)
 - [ ] Refactorizaciones
-  - [ ] Llevar el orden de cada sección a un *local scope* del modelo (hoy está repetido en cada `index` y en `CvController`)
+  - [x] Llevar el orden de cada sección a un *local scope* `ordered()` del modelo (antes estaba repetido en cada `index` y en `User::loadCv()`)
 
 ## Fase 7: CI/CD y despliegue
 - [ ] Workflow de Pint y Larastan

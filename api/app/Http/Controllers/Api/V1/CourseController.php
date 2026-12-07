@@ -22,7 +22,7 @@ class CourseController extends Controller
     public function index(#[CurrentUser] User $user): AnonymousResourceCollection
     {
         $courses = $user->courses()
-            ->orderByDesc('completed_at')
+            ->ordered()
             ->get();
 
         return CourseResource::collection($courses);
