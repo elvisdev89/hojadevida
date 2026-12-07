@@ -65,6 +65,7 @@ Leyenda: [x] hecho · [ ] pendiente
 - [x] Workflow de Pint y Larastan (`.github/workflows/ci.yml`, job `quality`)
 - [x] Workflow de pruebas con MySQL (mismo archivo, job `tests`: MySQL 8.0 como service, cobertura mínima 95 %)
 - [x] Protección de la rama `main` (ruleset: PR obligatorio y CI en verde)
+- [x] Dependabot: PRs semanales de actualización (Composer agrupado en minor/patch, y GitHub Actions)
 - [ ] Preparación para producción
 - [ ] Despliegue automatizado
 
