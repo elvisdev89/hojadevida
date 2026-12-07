@@ -72,6 +72,19 @@ El workflow `.github/workflows/ci.yml` (en la raíz del monorepo) se ejecuta en 
 - **Permisos:** `permissions: contents: read` (mínimo privilegio para el `GITHUB_TOKEN`).
 - **Ver resultados:** en el PR (comprobaciones "CI / Pint and Larastan" y "CI / Tests") o en la pestaña **Actions** del repositorio.
 
+### Protección de `main`
+
+Un **ruleset** de GitHub (Settings → Rules → Rulesets, nombre `main`) convierte la CI en obligatoria. No vive en el código: se configura en la web.
+
+| Regla | Efecto |
+|---|---|
+| Restrict deletions | No se puede borrar `main` |
+| Block force pushes | No se puede reescribir el historial de `main` |
+| Require a pull request (0 aprobaciones) | Todo cambio entra por PR; no hay push directo. Son 0 aprobaciones porque hay un solo desarrollador y GitHub no permite aprobar el propio PR |
+| Require status checks (`Pint and Larastan`, `Tests`) + ramas actualizadas | El merge solo se habilita con la CI en verde y con la rama al día respecto a `main` |
+
+La lista de *bypass* está vacía: las reglas aplican también al dueño del repositorio. Si se renombra un job en `ci.yml`, hay que actualizar el nombre de la comprobación en el ruleset. Si no, GitHub esperaría para siempre una comprobación que ya no existe.
+
 ## Trampas conocidas
 
 - **Archivos:** `Storage::fake('public')` en el `beforeEach` reemplaza el disco por uno temporal, y `UploadedFile::fake()->image()` genera imágenes reales (requiere la extensión `gd`). Las pruebas nunca tocan `storage/app/`.

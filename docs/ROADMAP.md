@@ -64,7 +64,7 @@ Leyenda: [x] hecho · [ ] pendiente
 ## Fase 7: CI/CD y despliegue
 - [x] Workflow de Pint y Larastan (`.github/workflows/ci.yml`, job `quality`)
 - [x] Workflow de pruebas con MySQL (mismo archivo, job `tests`: MySQL 8.0 como service, cobertura mínima 95 %)
-- [ ] Protección de la rama `main`
+- [x] Protección de la rama `main` (ruleset: PR obligatorio y CI en verde)
 - [ ] Preparación para producción
 - [ ] Despliegue automatizado
 
