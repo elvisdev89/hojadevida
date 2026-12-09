@@ -37,14 +37,14 @@ Actuar como **mentor técnico**, no solo como generador de código. La prioridad
 | Calidad | Laravel Pint, Larastan |
 | PDF | barryvdh/laravel-dompdf (Fase 5) |
 | CI/CD | GitHub Actions |
-| Frontend | Por definir (proyecto independiente, consume solo la API) |
+| Frontend | React 19 + TypeScript + Vite 8, ESLint, Node 26 LTS (proyecto independiente, consume solo la API) |
 
 ## Estructura del repositorio (monorepo)
 
 ```
 hojadevida/
 ├── api/        Proyecto Laravel (backend)
-├── web/        Frontend (más adelante)
+├── web/        Frontend (React + TypeScript)
 ├── docs/       ARCHITECTURE, DATABASE, API, TESTING, ROADMAP
 └── .github/    Workflows (Fase 7)
 ```

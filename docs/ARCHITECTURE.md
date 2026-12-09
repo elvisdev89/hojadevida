@@ -37,6 +37,31 @@ api/app/
 └── Services/                 Solo cuando la lógica lo justifique (p. ej. generación de PDF)
 ```
 
+## Estructura del frontend
+
+SPA (*single page application*): una sola página HTML en la que React dibuja y actualiza la interfaz. Los datos los pide a la API.
+
+```
+web/
+├── index.html          La única página HTML; React se monta en <div id="root">
+├── src/
+│   ├── main.tsx        Punto de entrada: monta <App /> en #root
+│   └── App.tsx         Componente raíz
+├── public/             Archivos servidos tal cual (favicon)
+├── vite.config.ts      Servidor de desarrollo y build
+├── tsconfig*.json      TypeScript (strict, activo por defecto desde TS 6)
+├── eslint.config.js    Reglas de ESLint (JS, typescript-eslint, React Hooks)
+└── .nvmrc              Versión de Node (26)
+```
+
+| Comando (en `web/`) | Qué hace |
+|---|---|
+| `npm install` | Instala las dependencias según `package-lock.json` |
+| `npm run dev` | Servidor de desarrollo con HMR en `http://localhost:5173` |
+| `npm run build` | Verifica los tipos (`tsc -b`) y genera el sitio estático en `dist/` |
+| `npm run lint` | ESLint |
+| `npm run preview` | Sirve `dist/` para probar el build |
+
 ## Cuándo usar cada pieza
 
 | Pieza | Responsabilidad |
@@ -70,6 +95,9 @@ api/app/
 | 13 | Nombres legibles con un método `label()` (`match`) en cada enum | Archivos de traducción (`lang/`) o `str()->headline()` | Un solo idioma por ahora; `match` falla si falta un *case*. La API sigue devolviendo el valor (`expert`) y el frontend decide cómo mostrarlo |
 | 14 | Usuario autenticado con `#[CurrentUser] User $user` | `$request->user()` | Tipo `User` sin `null` (Larastan nivel 8). El método declara solo lo que necesita. Si una ruta olvidara `auth:sanctum`, falla con un error en vez de un `null` silencioso |
 | 15 | Orden de cada sección en un *local scope* `ordered()` (`#[Scope]`) | *Global scope* u orden dentro de la relación | Explícito, y definido en un solo lugar para `index`, `GET /me/cv` y el PDF. Un *global scope* ordenaría también los `count()` y las validaciones `unique` sin que se note |
+| 16 | Frontend con **React + TypeScript** | Vue, Svelte, Angular; JavaScript | React: el ecosistema más grande y el más demandado. TypeScript: tipos para las respuestas de la API, igual que Larastan en el backend |
+| 17 | **Vite** (plantilla `react-ts` de `create-vite`) | Next.js u otros frameworks con servidor | La API ya es el backend; basta un sitio estático (`dist/`) que se puede servir desde cualquier hosting |
+| 18 | **ESLint** | Oxlint | El estándar, con más documentación, y reglas de React Hooks y `typescript-eslint`. En un proyecto pequeño, la velocidad de Oxlint no compensa |
 
 ## Seguridad
 
