@@ -67,7 +67,14 @@ Leyenda: [x] hecho · [ ] pendiente
 - [x] Protección de la rama `main` (ruleset: PR obligatorio y CI en verde)
 - [x] Dependabot: PRs semanales de actualización (Composer agrupado en minor/patch, y GitHub Actions)
 - [ ] Preparación para producción
-- [ ] Despliegue automatizado
+- [ ] Despliegue automatizado (pendiente de elegir el hosting)
+
+## Fase 8: Frontend (`web/`, React + TypeScript + Vite)
+- [x] Proyecto base: Node 26 LTS (`.nvmrc`), plantilla `react-ts` de `create-vite`, ESLint
+- [ ] Cliente de la API y autenticación (registro, login, logout, token, rutas protegidas)
+- [ ] Perfil y secciones del CV (formularios CRUD, errores 422 de Laravel en el formulario)
+- [ ] Vista del CV y descarga del PDF
+- [ ] Calidad: pruebas (Vitest + Testing Library), job `web` en la CI, Dependabot para npm
 
 ## Fuera de alcance por ahora
 - Recuperación de contraseña
@@ -75,4 +82,3 @@ Leyenda: [x] hecho · [ ] pendiente
 - Rol administrador
 - Varias hojas de vida por usuario
 - Enlace público para compartir el CV
-- Frontend (tecnología por definir)

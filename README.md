@@ -9,7 +9,7 @@ Es un proyecto de aprendizaje de Laravel, APIs REST, pruebas automatizadas y Dev
 | Carpeta | Contenido |
 |---|---|
 | `api/` | Backend: API REST en Laravel 13 (se crea en la Fase 2) |
-| `web/` | Frontend: tecnología por definir |
+| `web/` | Frontend: React + TypeScript con Vite (consume la API) |
 | `docs/` | Documentación técnica |
 
 ## Documentación
@@ -25,6 +25,7 @@ Es un proyecto de aprendizaje de Laravel, APIs REST, pruebas automatizadas y Dev
 - PHP 8.3 o superior con las extensiones `curl`, `dom`, `fileinfo`, `gd`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml` y `zip`
 - Composer 2
 - MySQL 8.0 o superior
+- Node.js 26 LTS para el frontend (recomendado con nvm: `nvm use` dentro de `web/` lee `.nvmrc`)
 - Git
 
 ## Instalación
