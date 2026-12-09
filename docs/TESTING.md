@@ -85,6 +85,22 @@ Un **ruleset** de GitHub (Settings → Rules → Rulesets, nombre `main`) convie
 
 La lista de *bypass* está vacía: las reglas aplican también al dueño del repositorio. Si se renombra un job en `ci.yml`, hay que actualizar el nombre de la comprobación en el ruleset. Si no, GitHub esperaría para siempre una comprobación que ya no existe.
 
+### Actualización de dependencias (Dependabot)
+
+`.github/dependabot.yml` le pide a GitHub que revise las dependencias **cada lunes** y abra PRs con las actualizaciones. No es un paquete: es un servicio de GitHub que lee el archivo desde `main`.
+
+- **Composer** (`/api`): las versiones minor y patch llegan agrupadas en **un solo PR**. Las major llegan una por una, porque pueden traer cambios incompatibles. Los commits usan `chore(deps)` o `chore(deps-dev)`.
+- **GitHub Actions** (`/`): actualiza las versiones de `actions/checkout`, `actions/cache` y `shivammathur/setup-php` en `ci.yml`.
+- **npm no se incluye**: `api/package.json` es el andamiaje de Vite que trae Laravel y la API no lo usa.
+
+**Cómo revisar un PR de Dependabot:**
+1. Mirar el tipo de salto en cada paquete: patch (`x.y.Z`), minor (`x.Y.0`) o major (`X.0.0`). Leer las *release notes* que Dependabot incluye en el PR, sobre todo en las major.
+2. Revisar qué cambió de verdad en `composer.lock`. Un PR "con 2 updates" puede mover también decenas de dependencias indirectas, como Symfony o Guzzle.
+3. Esperar el ✅ de la CI. El ruleset no deja hacer merge sin él.
+4. Hacer merge. Luego, en local: `git pull` y `composer install`, para que `vendor/` coincida con el nuevo `composer.lock`.
+
+Si un PR queda desactualizado respecto a `main` y no se rebasa solo, se le pide a Dependabot con un comentario `@dependabot rebase` en el PR.
+
 ## Trampas conocidas
 
 - **Archivos:** `Storage::fake('public')` en el `beforeEach` reemplaza el disco por uno temporal, y `UploadedFile::fake()->image()` genera imágenes reales (requiere la extensión `gd`). Las pruebas nunca tocan `storage/app/`.
