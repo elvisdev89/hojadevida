@@ -71,7 +71,10 @@ Leyenda: [x] hecho · [ ] pendiente
 
 ## Fase 8: Frontend (`web/`, React + TypeScript + Vite)
 - [x] Proyecto base: Node 26 LTS (`.nvmrc`), plantilla `react-ts` de `create-vite`, ESLint
-- [ ] Cliente de la API y autenticación (registro, login, logout, token, rutas protegidas)
+- [ ] Cliente de la API y autenticación
+  - [x] React Router, Tailwind, cliente `lib/api.ts`, variables de entorno y prueba de conexión (CORS)
+  - [ ] Login y contexto de autenticación (token en `localStorage`)
+  - [ ] Registro, logout y rutas protegidas
 - [ ] Perfil y secciones del CV (formularios CRUD, errores 422 de Laravel en el formulario)
 - [ ] Vista del CV y descarga del PDF
 - [ ] Calidad: pruebas (Vitest + Testing Library), job `web` en la CI, Dependabot para npm
