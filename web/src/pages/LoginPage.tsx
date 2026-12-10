@@ -1,20 +1,16 @@
 import { useState, type SubmitEvent } from 'react'
-import { Link, Navigate } from 'react-router'
+import { Link } from 'react-router'
 import { useAuth } from '../auth/useAuth.ts'
 import TextField from '../components/TextField.tsx'
 import { ApiError, type ValidationErrors } from '../lib/api.ts'
 
 function LoginPage() {
-  const { status, login } = useAuth()
+  const { login } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<ValidationErrors>({})
   const [message, setMessage] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-
-  if (status === 'authenticated') {
-    return <Navigate to="/" replace />
-  }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()

@@ -82,7 +82,15 @@ web/
 | `authenticated` | `/me` respondió 200 o el login fue correcto |
 | `guest` | Sin token, `/me` respondió 401 (el token se borra) o se hizo logout |
 
-- **Login:** `POST /auth/login` → se guarda el token y el usuario. `LoginPage` redirige con `<Navigate>` cuando `status` pasa a `authenticated`.
+- **Login y registro:** `POST /auth/login` y `POST /auth/register` devuelven `{ token, user }`; `startSession()` guarda los dos. El registro deja al usuario conectado sin un login adicional.
+- **Rutas protegidas:** *layout routes* (sin `path`) que deciden si mostrar la página hija con `<Outlet />`, igual que los grupos de rutas con middleware en Laravel. Mientras `status` es `loading`, las dos muestran "Loading...".
+
+  | Componente | Equivale a | Rutas | Si no se cumple |
+  |---|---|---|---|
+  | `ProtectedRoute` | `middleware('auth')` | `/` | Invitado → `/login` |
+  | `GuestRoute` | `middleware('guest')` | `/login`, `/register` | Conectado → `/` |
+
+- **Pendiente:** tras el login se vuelve siempre a `/`, no a la página protegida que se había pedido. Se resolverá cuando existan las páginas del CV.
 - **Logout:** `POST /auth/logout`. El token local se borra **aunque la petición falle** (por ejemplo, si ya había expirado).
 - **Errores de los formularios:** un 422 se convierte en `ApiError.errors`, y cada `TextField` muestra el primer mensaje de su campo. Los formularios usan `noValidate`, así que la validación la hace Laravel. Otros errores (429) se muestran en un aviso general; un fallo de red, como "Could not connect".
 
