@@ -1,0 +1,79 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { ApiError, apiRequest, tokenStorage } from '../lib/api.ts'
+import type { AuthPayload, DataResponse, User } from '../types/api.ts'
+import { AuthContext, type AuthStatus } from './AuthContext'
+
+interface AuthProviderProps {
+  children: ReactNode
+}
+
+export function AuthProvider({ children }: AuthProviderProps) {
+  const [user, setUser] = useState<User | null>(null)
+
+  const [status, setStatus] = useState<AuthStatus>(() =>
+    tokenStorage.get() === null ? 'guest' : 'loading',
+  )
+
+  useEffect(() => {
+    if (tokenStorage.get() === null) {
+      return
+    }
+
+    let ignore = false
+
+    apiRequest<DataResponse<User>>('/me')
+      .then((response) => {
+        if (!ignore) {
+          setUser(response.data)
+          setStatus('authenticated')
+        }
+      })
+      .catch((error: unknown) => {
+        if (ignore) {
+          return
+        }
+
+        if (error instanceof ApiError && error.status === 401) {
+          tokenStorage.clear()
+        }
+
+        setStatus('guest')
+      })
+
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  async function login(email: string, password: string): Promise<void> {
+    const response = await apiRequest<DataResponse<AuthPayload>>(
+      '/auth/login',
+      {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      },
+    )
+
+    tokenStorage.set(response.data.token)
+    setUser(response.data.user)
+    setStatus('authenticated')
+  }
+
+  async function logout(): Promise<void> {
+    try {
+      await apiRequest<void>('/auth/logout', { method: 'POST' })
+    } catch {
+      // The token may have already expired: the local logout must happen anyway
+    }
+
+    tokenStorage.clear()
+    setUser(null)
+    setStatus('guest')
+  }
+
+  return (
+    <AuthContext value={{ user, status, login, logout }}>
+      {children}
+    </AuthContext>
+  )
+}

@@ -48,6 +48,8 @@ web/
 │   ├── main.tsx        Punto de entrada: monta <App /> dentro de <BrowserRouter>
 │   ├── App.tsx         Tabla de rutas (<Routes>/<Route>)
 │   ├── env.d.ts        Tipos de las variables VITE_* de .env
+│   ├── auth/           Autenticación: AuthContext (tipos), AuthProvider (estado, login, logout) y useAuth()
+│   ├── components/     Componentes reutilizables (TextField: campo con label y error 422)
 │   ├── lib/api.ts      Cliente de la API: URL base, Accept JSON, token Bearer, ApiError
 │   ├── types/api.ts    Interfaces del JSON que devuelve la API (deben coincidir con los Resources)
 │   └── pages/          Un componente por página (HomePage, LoginPage...)
@@ -69,6 +71,20 @@ web/
 | `npm run format` | Prettier: formatea todos los archivos (equivale a `vendor/bin/pint`) |
 | `npm run format:check` | Prettier: solo comprueba, sin modificar (equivale a `pint --test`; para la CI) |
 | `npm run preview` | Sirve `dist/` para probar el build |
+
+### Autenticación en el frontend
+
+`AuthProvider` envuelve la app y expone, con `useAuth()`, el usuario, el estado y las funciones `login()` y `logout()`.
+
+| `status` | Cuándo |
+|---|---|
+| `loading` | Hay un token en `localStorage` y aún no se sabe si es válido: se consulta `GET /me` |
+| `authenticated` | `/me` respondió 200 o el login fue correcto |
+| `guest` | Sin token, `/me` respondió 401 (el token se borra) o se hizo logout |
+
+- **Login:** `POST /auth/login` → se guarda el token y el usuario. `LoginPage` redirige con `<Navigate>` cuando `status` pasa a `authenticated`.
+- **Logout:** `POST /auth/logout`. El token local se borra **aunque la petición falle** (por ejemplo, si ya había expirado).
+- **Errores de los formularios:** un 422 se convierte en `ApiError.errors`, y cada `TextField` muestra el primer mensaje de su campo. Los formularios usan `noValidate`, así que la validación la hace Laravel. Otros errores (429) se muestran en un aviso general; un fallo de red, como "Could not connect".
 
 ## Cuándo usar cada pieza
 
