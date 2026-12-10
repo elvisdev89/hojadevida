@@ -45,12 +45,18 @@ SPA (*single page application*): una sola página HTML en la que React dibuja y 
 web/
 ├── index.html          La única página HTML; React se monta en <div id="root">
 ├── src/
-│   ├── main.tsx        Punto de entrada: monta <App /> en #root
-│   └── App.tsx         Componente raíz
+│   ├── main.tsx        Punto de entrada: monta <App /> dentro de <BrowserRouter>
+│   ├── App.tsx         Tabla de rutas (<Routes>/<Route>)
+│   ├── env.d.ts        Tipos de las variables VITE_* de .env
+│   ├── lib/api.ts      Cliente de la API: URL base, Accept JSON, token Bearer, ApiError
+│   ├── types/api.ts    Interfaces del JSON que devuelve la API (deben coincidir con los Resources)
+│   └── pages/          Un componente por página (HomePage, LoginPage...)
 ├── public/             Archivos servidos tal cual (favicon)
+├── .env                VITE_API_URL (se versiona: las variables VITE_* son públicas)
 ├── vite.config.ts      Servidor de desarrollo y build
 ├── tsconfig*.json      TypeScript (strict, activo por defecto desde TS 6)
-├── eslint.config.js    Reglas de ESLint (JS, typescript-eslint, React Hooks)
+├── eslint.config.js    Reglas de ESLint (JS, typescript-eslint, React Hooks, no-template-curly-in-string)
+├── .prettierrc.json    Estilo de Prettier: 2 espacios, comillas simples, sin punto y coma
 └── .nvmrc              Versión de Node (26)
 ```
 
@@ -60,6 +66,8 @@ web/
 | `npm run dev` | Servidor de desarrollo con HMR en `http://localhost:5173` |
 | `npm run build` | Verifica los tipos (`tsc -b`) y genera el sitio estático en `dist/` |
 | `npm run lint` | ESLint |
+| `npm run format` | Prettier: formatea todos los archivos (equivale a `vendor/bin/pint`) |
+| `npm run format:check` | Prettier: solo comprueba, sin modificar (equivale a `pint --test`; para la CI) |
 | `npm run preview` | Sirve `dist/` para probar el build |
 
 ## Cuándo usar cada pieza
@@ -98,6 +106,12 @@ web/
 | 16 | Frontend con **React + TypeScript** | Vue, Svelte, Angular; JavaScript | React: el ecosistema más grande y el más demandado. TypeScript: tipos para las respuestas de la API, igual que Larastan en el backend |
 | 17 | **Vite** (plantilla `react-ts` de `create-vite`) | Next.js u otros frameworks con servidor | La API ya es el backend; basta un sitio estático (`dist/`) que se puede servir desde cualquier hosting |
 | 18 | **ESLint** | Oxlint | El estándar, con más documentación, y reglas de React Hooks y `typescript-eslint`. En un proyecto pequeño, la velocidad de Oxlint no compensa |
+| 19 | Token Bearer en **`localStorage`** | Solo en memoria; `sessionStorage` | La sesión sobrevive a las recargas. El riesgo es XSS, mitigado así: React escapa la salida, no se usa `dangerouslySetInnerHTML`, el token expira (24 h) y habrá CSP en producción. Las cookies httpOnly quedan descartadas por la decisión 2 |
+| 20 | **React Router** (modo declarativo) | TanStack Router | El más usado y documentado; `<Routes>`/`<Route>` es lo más simple para aprender |
+| 21 | **Tailwind CSS** (v4, plugin de Vite) | CSS Modules; librería de componentes (MUI) | Rápido de iterar y muy usado. Solo se genera el CSS de las clases que se usan |
+| 22 | Cliente propio sobre `fetch` (`lib/api.ts`) | axios | `fetch` es nativo; un solo archivo concentra los headers, el token y los errores, sin otro paquete |
+| 23 | CORS: configuración por defecto de Laravel (`*` en `api/*`, sin credenciales) | Proxy de Vite en desarrollo | Con tokens Bearer no hacen falta cookies ni credenciales. En producción se restringirá el origen al dominio del frontend |
+| 24 | **Prettier** para el formato del frontend (ESLint solo para errores) | Reglas de estilo en ESLint; sin formateador | Es el equivalente de Pint: el formato deja de ser una decisión manual. No hace falta `eslint-config-prettier`, porque las configuraciones recomendadas de ESLint 10 y `typescript-eslint` ya no traen reglas de formato |
 
 ## Seguridad
 
