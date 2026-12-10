@@ -45,6 +45,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [])
 
+  function startSession(payload: AuthPayload): void {
+    tokenStorage.set(payload.token)
+    setUser(payload.user)
+    setStatus('authenticated')
+  }
+
   async function login(email: string, password: string): Promise<void> {
     const response = await apiRequest<DataResponse<AuthPayload>>(
       '/auth/login',
@@ -54,9 +60,27 @@ export function AuthProvider({ children }: AuthProviderProps) {
       },
     )
 
-    tokenStorage.set(response.data.token)
-    setUser(response.data.user)
-    setStatus('authenticated')
+    startSession(response.data)
+  }
+
+  async function register(
+    email: string,
+    password: string,
+    passwordConfirmation: string,
+  ): Promise<void> {
+    const response = await apiRequest<DataResponse<AuthPayload>>(
+      '/auth/register',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          email,
+          password,
+          password_confirmation: passwordConfirmation,
+        }),
+      },
+    )
+
+    startSession(response.data)
   }
 
   async function logout(): Promise<void> {
@@ -72,7 +96,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }
 
   return (
-    <AuthContext value={{ user, status, login, logout }}>
+    <AuthContext value={{ user, status, login, register, logout }}>
       {children}
     </AuthContext>
   )
