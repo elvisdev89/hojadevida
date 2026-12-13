@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import ProfilePhoto from '../components/ProfilePhoto.tsx'
 import SelectField from '../components/SelectField.tsx'
 import TextAreaField from '../components/TextAreaField.tsx'
 import TextField from '../components/TextField.tsx'
@@ -167,7 +168,19 @@ function ProfilePage() {
           {getErrorMessage(profile.error)}
         </p>
       )}
-      {profile.isSuccess && <ProfileForm profile={profile.data} />}
+      {profile.isSuccess && (
+        <>
+          {/* The API needs an existing profile to store the photo (404 otherwise) */}
+          {profile.data !== null ? (
+            <ProfilePhoto photoUrl={profile.data.photo_url} />
+          ) : (
+            <p className="mt-6 text-sm text-gray-600">
+              Save your profile to add a photo.
+            </p>
+          )}
+          <ProfileForm profile={profile.data} />
+        </>
+      )}
     </>
   )
 }

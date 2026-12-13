@@ -77,7 +77,7 @@ Leyenda: [x] hecho · [ ] pendiente
   - [x] Registro y rutas protegidas (`ProtectedRoute` y `GuestRoute` como *layout routes*)
 - [ ] Perfil y secciones del CV (formularios CRUD, errores 422 de Laravel en el formulario)
   - [x] TanStack Query, layout de páginas privadas (`AppLayout`) y formulario del perfil
-  - [ ] Foto de perfil
+  - [x] Foto de perfil (subida `multipart/form-data` al elegir el archivo, y borrado)
   - [ ] Secciones con lista (educación, experiencia, referencias, habilidades, cursos, idiomas)
 - [ ] Vista del CV y descarga del PDF
 - [ ] Calidad: pruebas (Vitest + Testing Library), job `web` en la CI, Dependabot para npm

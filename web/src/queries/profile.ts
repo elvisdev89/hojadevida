@@ -34,3 +34,40 @@ export function useUpdateProfile() {
     },
   })
 }
+
+export function useUploadPhoto() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (photo: File) => {
+      // multipart/form-data: apiRequest does not set Content-Type for FormData
+      const body = new FormData()
+      body.append('photo', photo)
+
+      const response = await apiRequest<DataResponse<Profile>>(
+        '/me/profile/photo',
+        { method: 'POST', body },
+      )
+
+      return response.data
+    },
+    onSuccess: (profile) => {
+      queryClient.setQueryData(profileKey, profile)
+    },
+  })
+}
+
+export function useDeletePhoto() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () =>
+      apiRequest<void>('/me/profile/photo', { method: 'DELETE' }),
+    // 204 has no body: remove the photo from the cached profile by hand
+    onSuccess: () => {
+      queryClient.setQueryData<Profile | null>(profileKey, (profile) =>
+        profile ? { ...profile, photo_url: null } : profile,
+      )
+    },
+  })
+}
