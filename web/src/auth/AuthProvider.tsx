@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
 import { ApiError, apiRequest, tokenStorage } from '../lib/api.ts'
 import type { AuthPayload, DataResponse, User } from '../types/api.ts'
@@ -8,6 +9,7 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
+  const queryClient = useQueryClient()
   const [user, setUser] = useState<User | null>(null)
 
   const [status, setStatus] = useState<AuthStatus>(() =>
@@ -91,6 +93,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     tokenStorage.clear()
+    queryClient.clear()
     setUser(null)
     setStatus('guest')
   }

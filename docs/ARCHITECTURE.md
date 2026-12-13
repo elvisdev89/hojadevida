@@ -49,8 +49,11 @@ web/
 │   ├── App.tsx         Tabla de rutas (<Routes>/<Route>)
 │   ├── env.d.ts        Tipos de las variables VITE_* de .env
 │   ├── auth/           Autenticación: AuthContext (tipos), AuthProvider (estado, login, logout) y useAuth()
-│   ├── components/     Componentes reutilizables (TextField: campo con label y error 422)
+│   ├── components/     Reutilizables: AppLayout (cabecera y menú) y campos (TextField, SelectField, TextAreaField)
 │   ├── lib/api.ts      Cliente de la API: URL base, Accept JSON, token Bearer, ApiError
+│   ├── lib/queryClient.ts  Configuración de TanStack Query (sin reintentos para 4xx)
+│   ├── lib/formErrors.ts   getFieldErrors() (422 por campo) y getErrorMessage() (aviso general)
+│   ├── queries/        Hooks de datos por recurso: useProfile(), useUpdateProfile()...
 │   ├── types/api.ts    Interfaces del JSON que devuelve la API (deben coincidir con los Resources)
 │   └── pages/          Un componente por página (HomePage, LoginPage...)
 ├── public/             Archivos servidos tal cual (favicon)
@@ -71,6 +74,13 @@ web/
 | `npm run format` | Prettier: formatea todos los archivos (equivale a `vendor/bin/pint`) |
 | `npm run format:check` | Prettier: solo comprueba, sin modificar (equivale a `pint --test`; para la CI) |
 | `npm run preview` | Sirve `dist/` para probar el build |
+
+### Datos del servidor (TanStack Query)
+
+- **Leer:** `useQuery({ queryKey, queryFn })`. La clave (`['profile']`) identifica el dato en el caché, y los componentes que usan la misma clave comparten una sola petición.
+- **Escribir:** `useMutation({ mutationFn, onSuccess })`. `isPending`, `isSuccess` y `error` reemplazan el estado manual de los formularios. Si la API devuelve el registro guardado, `onSuccess` lo escribe en el caché con `setQueryData`, sin pedirlo otra vez.
+- **Formularios con datos iniciales:** la página espera a la query y solo entonces monta el formulario (`{query.isSuccess && <Form data={query.data} />}`). Así, el `useState` del formulario arranca con los valores correctos, sin copiar datos con `useEffect`.
+- **Logout:** `queryClient.clear()` borra el caché, para que el siguiente usuario no vea los datos del anterior.
 
 ### Autenticación en el frontend
 
@@ -136,6 +146,8 @@ web/
 | 22 | Cliente propio sobre `fetch` (`lib/api.ts`) | axios | `fetch` es nativo; un solo archivo concentra los headers, el token y los errores, sin otro paquete |
 | 23 | CORS: configuración por defecto de Laravel (`*` en `api/*`, sin credenciales) | Proxy de Vite en desarrollo | Con tokens Bearer no hacen falta cookies ni credenciales. En producción se restringirá el origen al dominio del frontend |
 | 24 | **Prettier** para el formato del frontend (ESLint solo para errores) | Reglas de estilo en ESLint; sin formateador | Es el equivalente de Pint: el formato deja de ser una decisión manual. No hace falta `eslint-config-prettier`, porque las configuraciones recomendadas de ESLint 10 y `typescript-eslint` ya no traen reglas de formato |
+| 25 | **TanStack Query** para los datos del servidor | `useEffect` a mano; SWR | Caché, estados de carga y error, y mutaciones sin repetir código en cada sección. SWR es más limitado para escribir datos |
+| 26 | Formularios con **un objeto de estado + `useMutation`** | React Hook Form; `useActionState` | La validación la hace Laravel (422), así que no hace falta validar en el cliente ni otro paquete |
 
 ## Seguridad
 
