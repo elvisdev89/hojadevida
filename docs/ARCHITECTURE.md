@@ -49,7 +49,7 @@ web/
 │   ├── App.tsx         Tabla de rutas (<Routes>/<Route>)
 │   ├── env.d.ts        Tipos de las variables VITE_* de .env
 │   ├── auth/           Autenticación: AuthContext (tipos), AuthProvider (estado, login, logout) y useAuth()
-│   ├── components/     Reutilizables: AppLayout (cabecera y menú) y campos (TextField, SelectField, TextAreaField)
+│   ├── components/     Reutilizables: AppLayout (cabecera y menú), ProfilePhoto y campos (TextField, SelectField, TextAreaField)
 │   ├── lib/api.ts      Cliente de la API: URL base, Accept JSON, token Bearer, ApiError
 │   ├── lib/queryClient.ts  Configuración de TanStack Query (sin reintentos para 4xx)
 │   ├── lib/formErrors.ts   getFieldErrors() (422 por campo) y getErrorMessage() (aviso general)
@@ -80,6 +80,8 @@ web/
 - **Leer:** `useQuery({ queryKey, queryFn })`. La clave (`['profile']`) identifica el dato en el caché, y los componentes que usan la misma clave comparten una sola petición.
 - **Escribir:** `useMutation({ mutationFn, onSuccess })`. `isPending`, `isSuccess` y `error` reemplazan el estado manual de los formularios. Si la API devuelve el registro guardado, `onSuccess` lo escribe en el caché con `setQueryData`, sin pedirlo otra vez.
 - **Formularios con datos iniciales:** la página espera a la query y solo entonces monta el formulario (`{query.isSuccess && <Form data={query.data} />}`). Así, el `useState` del formulario arranca con los valores correctos, sin copiar datos con `useEffect`.
+- **Respuestas sin cuerpo (204):** el caché se actualiza a mano con `setQueryData(key, (old) => ...)`, devolviendo una copia modificada. Así lo hace, por ejemplo, el borrado de la foto con `photo_url: null`.
+- **Archivos:** se envían como `FormData` (`multipart/form-data`) con `POST`. `apiRequest` no pone `Content-Type`, para que el navegador agregue el *boundary*. El atributo `accept` del input solo filtra el selector: la validación real (tipo, tamaño, dimensiones) es la de Laravel.
 - **Logout:** `queryClient.clear()` borra el caché, para que el siguiente usuario no vea los datos del anterior.
 
 ### Autenticación en el frontend
