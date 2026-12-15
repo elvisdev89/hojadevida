@@ -77,3 +77,25 @@ export interface EducationInput {
   is_current: boolean
   description: string
 }
+
+export interface WorkExperience {
+  id: number
+  company: string
+  position: string
+  start_date: string
+  end_date: string | null
+  is_current: boolean
+  responsibilities: string
+  achievements: string | null
+}
+
+// Body of POST and PUT /me/work-experiences. Empty strings arrive at Laravel as null
+export interface WorkExperienceInput {
+  company: string
+  position: string
+  start_date: string
+  end_date: string
+  is_current: boolean
+  responsibilities: string
+  achievements: string
+}
