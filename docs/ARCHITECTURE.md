@@ -49,13 +49,17 @@ web/
 │   ├── App.tsx         Tabla de rutas (<Routes>/<Route>)
 │   ├── env.d.ts        Tipos de las variables VITE_* de .env
 │   ├── auth/           Autenticación: AuthContext (tipos), AuthProvider (estado, login, logout) y useAuth()
-│   ├── components/     Reutilizables: AppLayout (cabecera y menú), ProfilePhoto y campos (TextField, SelectField, TextAreaField)
+│   ├── components/     Reutilizables: AppLayout (cabecera y menú), ProfilePhoto y campos (TextField, SelectField, TextAreaField, CheckboxField)
 │   ├── lib/api.ts      Cliente de la API: URL base, Accept JSON, token Bearer, ApiError
 │   ├── lib/queryClient.ts  Configuración de TanStack Query (sin reintentos para 4xx)
 │   ├── lib/formErrors.ts   getFieldErrors() (422 por campo) y getErrorMessage() (aviso general)
-│   ├── queries/        Hooks de datos por recurso: useProfile(), useUpdateProfile()...
+│   ├── lib/labels.ts   Etiquetas de los enums (las mismas que label() en PHP) y opciones para los <select>
+│   ├── lib/dates.ts    formatMonthYear() y formatPeriod() ("Feb 2015 – Present"), formateando en UTC
+│   ├── queries/        Hooks de datos por recurso: useProfile(), useEducations(), useCreateEducation()...
 │   ├── types/api.ts    Interfaces del JSON que devuelve la API (deben coincidir con los Resources)
 │   └── pages/          Un componente por página (HomePage, LoginPage...)
+│       └── educations/ Una carpeta por sección con lista: EducationsPage (lista), EducationCreatePage,
+│                       EducationEditPage y EducationForm (formulario compartido por crear y editar)
 ├── public/             Archivos servidos tal cual (favicon)
 ├── .env                VITE_API_URL (se versiona: las variables VITE_* son públicas)
 ├── vite.config.ts      Servidor de desarrollo y build
@@ -82,6 +86,9 @@ web/
 - **Formularios con datos iniciales:** la página espera a la query y solo entonces monta el formulario (`{query.isSuccess && <Form data={query.data} />}`). Así, el `useState` del formulario arranca con los valores correctos, sin copiar datos con `useEffect`.
 - **Respuestas sin cuerpo (204):** el caché se actualiza a mano con `setQueryData(key, (old) => ...)`, devolviendo una copia modificada. Así lo hace, por ejemplo, el borrado de la foto con `photo_url: null`.
 - **Archivos:** se envían como `FormData` (`multipart/form-data`) con `POST`. `apiRequest` no pone `Content-Type`, para que el navegador agregue el *boundary*. El atributo `accept` del input solo filtra el selector: la validación real (tipo, tamaño, dimensiones) es la de Laravel.
+- **`setQueryData` o `invalidateQueries`:** `setQueryData` cuando la respuesta trae exactamente lo que muestra la pantalla (el perfil). `invalidateQueries` cuando la pantalla depende de algo que calcula el servidor: las listas vienen **ordenadas** por la API, así que tras crear, editar o borrar se marca `['educations']` como desactualizado y se vuelve a pedir. Las claves coinciden por prefijo: invalidar `['educations']` también invalida `['educations', 7]`.
+- **Dos `onSuccess`:** el del hook (`useMutation`) es lógica de datos y siempre se ejecuta (invalidar el caché). El de la llamada (`mutate(values, { onSuccess })`) es lógica de pantalla (navegar a la lista). Se ejecutan ambos.
+- **Fechas:** `new Date('2015-02-01')` es medianoche **UTC**. Formatearla en la zona local (UTC-5) daría "Jan 2015", así que `lib/dates.ts` formatea con `timeZone: 'UTC'`.
 - **Logout:** `queryClient.clear()` borra el caché, para que el siguiente usuario no vea los datos del anterior.
 
 ### Autenticación en el frontend
@@ -150,6 +157,7 @@ web/
 | 24 | **Prettier** para el formato del frontend (ESLint solo para errores) | Reglas de estilo en ESLint; sin formateador | Es el equivalente de Pint: el formato deja de ser una decisión manual. No hace falta `eslint-config-prettier`, porque las configuraciones recomendadas de ESLint 10 y `typescript-eslint` ya no traen reglas de formato |
 | 25 | **TanStack Query** para los datos del servidor | `useEffect` a mano; SWR | Caché, estados de carga y error, y mutaciones sin repetir código en cada sección. SWR es más limitado para escribir datos |
 | 26 | Formularios con **un objeto de estado + `useMutation`** | React Hook Form; `useActionState` | La validación la hace Laravel (422), así que no hace falta validar en el cliente ni otro paquete |
+| 27 | Secciones con lista en **rutas separadas** (`/educations`, `/new`, `/:id/edit`) con un formulario compartido | Formulario en la misma página o en un modal | Cada pantalla tiene su URL (se puede recargar y enlazar) y refleja las rutas de la API; las páginas quedan pequeñas |
 
 ## Seguridad
 

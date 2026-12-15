@@ -4,6 +4,7 @@ import { useAuth } from '../auth/useAuth.ts'
 const links = [
   { to: '/', label: 'Home' },
   { to: '/profile', label: 'Profile' },
+  { to: '/educations', label: 'Education' },
 ]
 
 function AppLayout() {
@@ -20,7 +21,7 @@ function AppLayout() {
               <NavLink
                 key={link.to}
                 to={link.to}
-                end
+                end={link.to === '/'}
                 className={({ isActive }) =>
                   isActive ? 'font-semibold text-blue-700' : 'text-gray-600'
                 }
