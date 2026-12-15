@@ -60,7 +60,8 @@ web/
 │   └── pages/          Un componente por página (HomePage, LoginPage...)
 │       ├── educations/ Una carpeta por sección con lista: EducationsPage (lista), EducationCreatePage,
 │       │               EducationEditPage y EducationForm (formulario compartido por crear y editar)
-│       └── workExperiences/  Mismo patrón. Carpetas y archivos en camelCase; las URLs en kebab-case
+│       ├── workExperiences/  Mismo patrón. Carpetas y archivos en camelCase; las URLs en kebab-case
+│       └── references/ Mismo patrón (el modelo CvReference se llama Reference en el frontend)
 ├── public/             Archivos servidos tal cual (favicon)
 ├── .env                VITE_API_URL (se versiona: las variables VITE_* son públicas)
 ├── vite.config.ts      Servidor de desarrollo y build

@@ -6,6 +6,7 @@ const links = [
   { to: '/profile', label: 'Profile' },
   { to: '/educations', label: 'Education' },
   { to: '/work-experiences', label: 'Experience' },
+  { to: '/references', label: 'References' },
 ]
 
 function AppLayout() {

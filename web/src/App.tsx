@@ -13,6 +13,9 @@ import EducationsPage from './pages/educations/EducationsPage.tsx'
 import WorkExperienceCreatePage from './pages/workExperiences/WorkExperienceCreatePage.tsx'
 import WorkExperienceEditPage from './pages/workExperiences/WorkExperienceEditPage.tsx'
 import WorkExperiencesPage from './pages/workExperiences/WorkExperiencesPage.tsx'
+import ReferenceCreatePage from './pages/references/ReferenceCreatePage.tsx'
+import ReferenceEditPage from './pages/references/ReferenceEditPage.tsx'
+import ReferencesPage from './pages/references/ReferencesPage.tsx'
 
 function App() {
   return (
@@ -33,6 +36,9 @@ function App() {
             path="/work-experiences/:id/edit"
             element={<WorkExperienceEditPage />}
           />
+          <Route path="/references" element={<ReferencesPage />} />
+          <Route path="/references/new" element={<ReferenceCreatePage />} />
+          <Route path="/references/:id/edit" element={<ReferenceEditPage />} />
         </Route>
       </Route>
 
