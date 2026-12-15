@@ -7,6 +7,9 @@ import NotFoundPage from './pages/NotFoundPage.tsx'
 import RegisterPage from './pages/RegisterPage.tsx'
 import AppLayout from './components/AppLayout.tsx'
 import ProfilePage from './pages/ProfilePage.tsx'
+import EducationCreatePage from './pages/educations/EducationCreatePage.tsx'
+import EducationEditPage from './pages/educations/EducationEditPage.tsx'
+import EducationsPage from './pages/educations/EducationsPage.tsx'
 
 function App() {
   return (
@@ -15,6 +18,9 @@ function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/educations" element={<EducationsPage />} />
+          <Route path="/educations/new" element={<EducationCreatePage />} />
+          <Route path="/educations/:id/edit" element={<EducationEditPage />} />
         </Route>
       </Route>
 

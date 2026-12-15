@@ -78,7 +78,13 @@ Leyenda: [x] hecho · [ ] pendiente
 - [ ] Perfil y secciones del CV (formularios CRUD, errores 422 de Laravel en el formulario)
   - [x] TanStack Query, layout de páginas privadas (`AppLayout`) y formulario del perfil
   - [x] Foto de perfil (subida `multipart/form-data` al elegir el archivo, y borrado)
-  - [ ] Secciones con lista (educación, experiencia, referencias, habilidades, cursos, idiomas)
+  - [ ] Secciones con lista (rutas separadas: lista, `/new` y `/:id/edit`)
+    - [x] Educación (patrón de las demás: formulario compartido, `invalidateQueries`, fechas en UTC)
+    - [ ] Experiencia laboral
+    - [ ] Referencias
+    - [ ] Habilidades
+    - [ ] Cursos (con certificado)
+    - [ ] Idiomas
 - [ ] Vista del CV y descarga del PDF
 - [ ] Calidad: pruebas (Vitest + Testing Library), job `web` en la CI, Dependabot para npm
 

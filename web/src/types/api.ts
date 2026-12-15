@@ -46,3 +46,34 @@ export interface ProfileInput {
   city: string
   summary: string
 }
+
+export type EducationLevel =
+  | 'high_school'
+  | 'technical'
+  | 'technologist'
+  | 'undergraduate'
+  | 'specialization'
+  | 'master'
+  | 'doctorate'
+
+export interface Education {
+  id: number
+  institution: string
+  title: string
+  level: EducationLevel
+  start_date: string
+  end_date: string | null
+  is_current: boolean
+  description: string | null
+}
+
+// Body of POST and PUT /me/educations. Empty strings arrive at Laravel as null
+export interface EducationInput {
+  institution: string
+  title: string
+  level: EducationLevel
+  start_date: string
+  end_date: string
+  is_current: boolean
+  description: string
+}
