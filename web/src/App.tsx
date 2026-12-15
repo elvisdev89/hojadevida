@@ -10,6 +10,9 @@ import ProfilePage from './pages/ProfilePage.tsx'
 import EducationCreatePage from './pages/educations/EducationCreatePage.tsx'
 import EducationEditPage from './pages/educations/EducationEditPage.tsx'
 import EducationsPage from './pages/educations/EducationsPage.tsx'
+import WorkExperienceCreatePage from './pages/workExperiences/WorkExperienceCreatePage.tsx'
+import WorkExperienceEditPage from './pages/workExperiences/WorkExperienceEditPage.tsx'
+import WorkExperiencesPage from './pages/workExperiences/WorkExperiencesPage.tsx'
 
 function App() {
   return (
@@ -21,6 +24,15 @@ function App() {
           <Route path="/educations" element={<EducationsPage />} />
           <Route path="/educations/new" element={<EducationCreatePage />} />
           <Route path="/educations/:id/edit" element={<EducationEditPage />} />
+          <Route path="/work-experiences" element={<WorkExperiencesPage />} />
+          <Route
+            path="/work-experiences/new"
+            element={<WorkExperienceCreatePage />}
+          />
+          <Route
+            path="/work-experiences/:id/edit"
+            element={<WorkExperienceEditPage />}
+          />
         </Route>
       </Route>
 

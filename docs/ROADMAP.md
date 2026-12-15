@@ -80,7 +80,7 @@ Leyenda: [x] hecho · [ ] pendiente
   - [x] Foto de perfil (subida `multipart/form-data` al elegir el archivo, y borrado)
   - [ ] Secciones con lista (rutas separadas: lista, `/new` y `/:id/edit`)
     - [x] Educación (patrón de las demás: formulario compartido, `invalidateQueries`, fechas en UTC)
-    - [ ] Experiencia laboral
+    - [x] Experiencia laboral
     - [ ] Referencias
     - [ ] Habilidades
     - [ ] Cursos (con certificado)

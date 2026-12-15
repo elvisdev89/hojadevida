@@ -58,8 +58,9 @@ web/
 │   ├── queries/        Hooks de datos por recurso: useProfile(), useEducations(), useCreateEducation()...
 │   ├── types/api.ts    Interfaces del JSON que devuelve la API (deben coincidir con los Resources)
 │   └── pages/          Un componente por página (HomePage, LoginPage...)
-│       └── educations/ Una carpeta por sección con lista: EducationsPage (lista), EducationCreatePage,
-│                       EducationEditPage y EducationForm (formulario compartido por crear y editar)
+│       ├── educations/ Una carpeta por sección con lista: EducationsPage (lista), EducationCreatePage,
+│       │               EducationEditPage y EducationForm (formulario compartido por crear y editar)
+│       └── workExperiences/  Mismo patrón. Carpetas y archivos en camelCase; las URLs en kebab-case
 ├── public/             Archivos servidos tal cual (favicon)
 ├── .env                VITE_API_URL (se versiona: las variables VITE_* son públicas)
 ├── vite.config.ts      Servidor de desarrollo y build
