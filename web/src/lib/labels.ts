@@ -1,4 +1,9 @@
-import type { EducationLevel, ReferenceType } from '../types/api.ts'
+import type {
+  EducationLevel,
+  ReferenceType,
+  SkillCategory,
+  SkillLevel,
+} from '../types/api.ts'
 
 // Record<EducationLevel, string> forces a label for every level, like a PHP match
 export const educationLevelLabels: Record<EducationLevel, string> = {
@@ -24,3 +29,25 @@ export const referenceTypeLabels: Record<ReferenceType, string> = {
 export const referenceTypeOptions = (
   Object.keys(referenceTypeLabels) as ReferenceType[]
 ).map((value) => ({ value, label: referenceTypeLabels[value] }))
+
+export const skillCategoryLabels: Record<SkillCategory, string> = {
+  technical: 'Technical',
+  soft: 'Soft skills',
+  tool: 'Tools',
+  other: 'Other',
+}
+
+export const skillCategoryOptions = (
+  Object.keys(skillCategoryLabels) as SkillCategory[]
+).map((value) => ({ value, label: skillCategoryLabels[value] }))
+
+export const skillLevelLabels: Record<SkillLevel, string> = {
+  basic: 'Basic',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
+  expert: 'Expert',
+}
+
+export const skillLevelOptions = (
+  Object.keys(skillLevelLabels) as SkillLevel[]
+).map((value) => ({ value, label: skillLevelLabels[value] }))

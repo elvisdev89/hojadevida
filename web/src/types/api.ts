@@ -121,3 +121,21 @@ export interface ReferenceInput {
   phone: string
   email: string
 }
+
+export type SkillCategory = 'technical' | 'soft' | 'tool' | 'other'
+
+export type SkillLevel = 'basic' | 'intermediate' | 'advanced' | 'expert'
+
+export interface Skill {
+  id: number
+  name: string
+  category: SkillCategory
+  level: SkillLevel
+}
+
+// Body of POST and PUT /me/skills
+export interface SkillInput {
+  name: string
+  category: SkillCategory
+  level: SkillLevel
+}
