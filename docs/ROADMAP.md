@@ -82,7 +82,7 @@ Leyenda: [x] hecho · [ ] pendiente
     - [x] Educación (patrón de las demás: formulario compartido, `invalidateQueries`, fechas en UTC)
     - [x] Experiencia laboral
     - [x] Referencias
-    - [ ] Habilidades
+    - [x] Habilidades (lista agrupada por categoría)
     - [ ] Cursos (con certificado)
     - [ ] Idiomas
 - [ ] Vista del CV y descarga del PDF
