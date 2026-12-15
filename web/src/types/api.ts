@@ -99,3 +99,25 @@ export interface WorkExperienceInput {
   responsibilities: string
   achievements: string
 }
+
+export type ReferenceType = 'professional' | 'personal'
+
+export interface Reference {
+  id: number
+  full_name: string
+  type: ReferenceType
+  company: string | null
+  position: string | null
+  phone: string
+  email: string | null
+}
+
+// Body of POST and PUT /me/references. Empty strings arrive at Laravel as null
+export interface ReferenceInput {
+  full_name: string
+  type: ReferenceType
+  company: string
+  position: string
+  phone: string
+  email: string
+}

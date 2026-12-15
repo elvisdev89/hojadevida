@@ -81,7 +81,7 @@ Leyenda: [x] hecho · [ ] pendiente
   - [ ] Secciones con lista (rutas separadas: lista, `/new` y `/:id/edit`)
     - [x] Educación (patrón de las demás: formulario compartido, `invalidateQueries`, fechas en UTC)
     - [x] Experiencia laboral
-    - [ ] Referencias
+    - [x] Referencias
     - [ ] Habilidades
     - [ ] Cursos (con certificado)
     - [ ] Idiomas
