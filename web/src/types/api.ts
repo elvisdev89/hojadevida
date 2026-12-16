@@ -139,3 +139,20 @@ export interface SkillInput {
   category: SkillCategory
   level: SkillLevel
 }
+
+export interface Course {
+  id: number
+  name: string
+  institution: string
+  completed_at: string
+  expires_at: string | null
+  has_certificate: boolean
+}
+
+// Body of POST and PUT /me/courses. The certificate has its own endpoints
+export interface CourseInput {
+  name: string
+  institution: string
+  completed_at: string
+  expires_at: string
+}

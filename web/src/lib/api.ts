@@ -22,10 +22,8 @@ export const tokenStorage = {
   clear: (): void => localStorage.removeItem(TOKEN_KEY),
 }
 
-export async function apiRequest<T>(
-  path: string,
-  options: RequestInit = {},
-): Promise<T> {
+// Sends the request with the common headers and throws ApiError when it fails
+async function send(path: string, options: RequestInit): Promise<Response> {
   const headers = new Headers(options.headers)
   headers.set('Accept', 'application/json')
 
@@ -41,14 +39,9 @@ export async function apiRequest<T>(
 
   const response = await fetch(`${API_URL}${path}`, { ...options, headers })
 
-  // 204 No Content (logout, delete): there is no body to read
-  if (response.status === 204) {
-    return undefined as T
-  }
-
-  const body = await response.json()
-
   if (!response.ok) {
+    const body = await response.json()
+
     throw new ApiError(
       response.status,
       body.message ?? response.statusText,
@@ -56,5 +49,45 @@ export async function apiRequest<T>(
     )
   }
 
-  return body as T
+  return response
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
+  const response = await send(path, options)
+
+  // 204 No Content (logout, delete): there is no body to read
+  if (response.status === 204) {
+    return undefined as T
+  }
+
+  return (await response.json()) as T
+}
+
+// "attachment; filename=aws-certified-developer.pdf" -> "aws-certified-developer.pdf"
+function getFilename(disposition: string | null): string | null {
+  const match = disposition?.match(/filename="?([^";]+)"?/)
+
+  return match?.[1] ?? null
+}
+
+// A link to a protected file cannot carry the Bearer token, so the file is
+// fetched as a Blob and handed to the browser through a temporary object URL
+export async function apiDownload(
+  path: string,
+  fallbackFilename: string,
+): Promise<void> {
+  const response = await send(path, {})
+  const blob = await response.blob()
+  const filename =
+    getFilename(response.headers.get('Content-Disposition')) ?? fallbackFilename
+
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
 }

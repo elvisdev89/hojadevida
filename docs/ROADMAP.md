@@ -83,7 +83,7 @@ Leyenda: [x] hecho · [ ] pendiente
     - [x] Experiencia laboral
     - [x] Referencias
     - [x] Habilidades (lista agrupada por categoría)
-    - [ ] Cursos (con certificado)
+    - [x] Cursos (subida, descarga como Blob y borrado del certificado)
     - [ ] Idiomas
 - [ ] Vista del CV y descarga del PDF
 - [ ] Calidad: pruebas (Vitest + Testing Library), job `web` en la CI, Dependabot para npm
