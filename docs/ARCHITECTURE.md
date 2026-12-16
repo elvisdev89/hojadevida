@@ -62,7 +62,8 @@ web/
 │       │               EducationEditPage y EducationForm (formulario compartido por crear y editar)
 │       ├── workExperiences/  Mismo patrón. Carpetas y archivos en camelCase; las URLs en kebab-case
 │       ├── references/ Mismo patrón (el modelo CvReference se llama Reference en el frontend)
-│       └── skills/     Mismo patrón; la lista se agrupa por categoría en el orden de lib/labels.ts
+│       ├── skills/     Mismo patrón; la lista se agrupa por categoría en el orden de lib/labels.ts
+│       └── courses/    Mismo patrón + CourseCertificate (subir, descargar y quitar el certificado en la edición)
 ├── public/             Archivos servidos tal cual (favicon)
 ├── .env                VITE_API_URL (se versiona: las variables VITE_* son públicas)
 ├── vite.config.ts      Servidor de desarrollo y build
@@ -92,6 +93,8 @@ web/
 - **`setQueryData` o `invalidateQueries`:** `setQueryData` cuando la respuesta trae exactamente lo que muestra la pantalla (el perfil). `invalidateQueries` cuando la pantalla depende de algo que calcula el servidor: las listas vienen **ordenadas** por la API, así que tras crear, editar o borrar se marca `['educations']` como desactualizado y se vuelve a pedir. Las claves coinciden por prefijo: invalidar `['educations']` también invalida `['educations', 7]`.
 - **Dos `onSuccess`:** el del hook (`useMutation`) es lógica de datos y siempre se ejecuta (invalidar el caché). El de la llamada (`mutate(values, { onSuccess })`) es lógica de pantalla (navegar a la lista). Se ejecutan ambos.
 - **Fechas:** `new Date('2015-02-01')` es medianoche **UTC**. Formatearla en la zona local (UTC-5) daría "Jan 2015", así que `lib/dates.ts` formatea con `timeZone: 'UTC'`.
+- **Descargas protegidas:** un `<a href>` no envía el token Bearer. `apiDownload()` (`lib/api.ts`) pide el archivo con `fetch`, lo lee como **Blob**, crea una URL temporal con `URL.createObjectURL` y hace clic en un `<a download>` invisible. El nombre sale del header `Content-Disposition`, que Laravel expone por CORS (`exposed_headers` en `config/cors.php`). Se usa `useMutation`, porque descargar es una acción y no un dato para el caché.
+- **`onSuccess` que devuelve la promesa de `invalidateQueries`:** la mutación sigue en `isPending` hasta que los datos se recargan, así que la interfaz no muestra un estado intermedio desactualizado.
 - **Logout:** `queryClient.clear()` borra el caché, para que el siguiente usuario no vea los datos del anterior.
 
 ### Autenticación en el frontend
@@ -156,7 +159,7 @@ web/
 | 20 | **React Router** (modo declarativo) | TanStack Router | El más usado y documentado; `<Routes>`/`<Route>` es lo más simple para aprender |
 | 21 | **Tailwind CSS** (v4, plugin de Vite) | CSS Modules; librería de componentes (MUI) | Rápido de iterar y muy usado. Solo se genera el CSS de las clases que se usan |
 | 22 | Cliente propio sobre `fetch` (`lib/api.ts`) | axios | `fetch` es nativo; un solo archivo concentra los headers, el token y los errores, sin otro paquete |
-| 23 | CORS: configuración por defecto de Laravel (`*` en `api/*`, sin credenciales) | Proxy de Vite en desarrollo | Con tokens Bearer no hacen falta cookies ni credenciales. En producción se restringirá el origen al dominio del frontend |
+| 23 | CORS: configuración de Laravel (`*` en `api/*`, sin credenciales), publicada en `config/cors.php` para exponer `Content-Disposition` | Proxy de Vite en desarrollo | Con tokens Bearer no hacen falta cookies ni credenciales. Exponer el header permite que el frontend use el nombre de archivo que decide el backend. En producción se restringirá el origen al dominio del frontend |
 | 24 | **Prettier** para el formato del frontend (ESLint solo para errores) | Reglas de estilo en ESLint; sin formateador | Es el equivalente de Pint: el formato deja de ser una decisión manual. No hace falta `eslint-config-prettier`, porque las configuraciones recomendadas de ESLint 10 y `typescript-eslint` ya no traen reglas de formato |
 | 25 | **TanStack Query** para los datos del servidor | `useEffect` a mano; SWR | Caché, estados de carga y error, y mutaciones sin repetir código en cada sección. SWR es más limitado para escribir datos |
 | 26 | Formularios con **un objeto de estado + `useMutation`** | React Hook Form; `useActionState` | La validación la hace Laravel (422), así que no hace falta validar en el cliente ni otro paquete |

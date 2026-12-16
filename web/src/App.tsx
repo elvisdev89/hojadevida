@@ -19,6 +19,9 @@ import ReferencesPage from './pages/references/ReferencesPage.tsx'
 import SkillCreatePage from './pages/skills/SkillCreatePage.tsx'
 import SkillEditPage from './pages/skills/SkillEditPage.tsx'
 import SkillsPage from './pages/skills/SkillsPage.tsx'
+import CourseCreatePage from './pages/courses/CourseCreatePage.tsx'
+import CourseEditPage from './pages/courses/CourseEditPage.tsx'
+import CoursesPage from './pages/courses/CoursesPage.tsx'
 
 function App() {
   return (
@@ -45,6 +48,9 @@ function App() {
           <Route path="/skills" element={<SkillsPage />} />
           <Route path="/skills/new" element={<SkillCreatePage />} />
           <Route path="/skills/:id/edit" element={<SkillEditPage />} />
+          <Route path="/courses" element={<CoursesPage />} />
+          <Route path="/courses/new" element={<CourseCreatePage />} />
+          <Route path="/courses/:id/edit" element={<CourseEditPage />} />
         </Route>
       </Route>
 
