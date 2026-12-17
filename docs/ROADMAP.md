@@ -75,16 +75,16 @@ Leyenda: [x] hecho · [ ] pendiente
   - [x] React Router, Tailwind, cliente `lib/api.ts`, variables de entorno y prueba de conexión (CORS)
   - [x] Login, logout y contexto de autenticación (token en `localStorage`, validación con `GET /me` al recargar)
   - [x] Registro y rutas protegidas (`ProtectedRoute` y `GuestRoute` como *layout routes*)
-- [ ] Perfil y secciones del CV (formularios CRUD, errores 422 de Laravel en el formulario)
+- [x] Perfil y secciones del CV (formularios CRUD, errores 422 de Laravel en el formulario)
   - [x] TanStack Query, layout de páginas privadas (`AppLayout`) y formulario del perfil
   - [x] Foto de perfil (subida `multipart/form-data` al elegir el archivo, y borrado)
-  - [ ] Secciones con lista (rutas separadas: lista, `/new` y `/:id/edit`)
+  - [x] Secciones con lista (rutas separadas: lista, `/new` y `/:id/edit`)
     - [x] Educación (patrón de las demás: formulario compartido, `invalidateQueries`, fechas en UTC)
     - [x] Experiencia laboral
     - [x] Referencias
     - [x] Habilidades (lista agrupada por categoría)
     - [x] Cursos (subida, descarga como Blob y borrado del certificado)
-    - [ ] Idiomas
+    - [x] Idiomas (catálogo con `staleTime: Infinity`; edición a partir de la lista)
 - [ ] Vista del CV y descarga del PDF
 - [ ] Calidad: pruebas (Vitest + Testing Library), job `web` en la CI, Dependabot para npm
 

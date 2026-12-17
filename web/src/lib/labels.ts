@@ -1,5 +1,6 @@
 import type {
   EducationLevel,
+  LanguageLevel,
   ReferenceType,
   SkillCategory,
   SkillLevel,
@@ -51,3 +52,17 @@ export const skillLevelLabels: Record<SkillLevel, string> = {
 export const skillLevelOptions = (
   Object.keys(skillLevelLabels) as SkillLevel[]
 ).map((value) => ({ value, label: skillLevelLabels[value] }))
+
+export const languageLevelLabels: Record<LanguageLevel, string> = {
+  A1: 'A1 (Beginner)',
+  A2: 'A2 (Elementary)',
+  B1: 'B1 (Intermediate)',
+  B2: 'B2 (Upper intermediate)',
+  C1: 'C1 (Advanced)',
+  C2: 'C2 (Proficient)',
+  native: 'Native',
+}
+
+export const languageLevelOptions = (
+  Object.keys(languageLevelLabels) as LanguageLevel[]
+).map((value) => ({ value, label: languageLevelLabels[value] }))

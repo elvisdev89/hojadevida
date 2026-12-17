@@ -156,3 +156,23 @@ export interface CourseInput {
   completed_at: string
   expires_at: string
 }
+
+// Common European Framework of Reference (CEFR) levels
+export type LanguageLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'native'
+
+// A language of the catalog plus the data of the pivot table language_user.
+// id is the id of the language in the catalog
+export interface UserLanguage extends Language {
+  level: LanguageLevel
+  certification: string | null
+}
+
+// Body of POST /me/languages
+export interface UserLanguageInput {
+  language_id: number
+  level: LanguageLevel
+  certification: string
+}
+
+// Body of PUT /me/languages/{language}: the language itself cannot change
+export type UserLanguageUpdateInput = Omit<UserLanguageInput, 'language_id'>
