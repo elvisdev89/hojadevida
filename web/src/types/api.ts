@@ -176,3 +176,15 @@ export interface UserLanguageInput {
 
 // Body of PUT /me/languages/{language}: the language itself cannot change
 export type UserLanguageUpdateInput = Omit<UserLanguageInput, 'language_id'>
+
+// GET /me/cv: the whole CV in one response, each section in the order of its own endpoint
+export interface Cv {
+  email: string
+  profile: Profile | null
+  educations: Education[]
+  work_experiences: WorkExperience[]
+  references: Reference[]
+  skills: Skill[]
+  languages: UserLanguage[]
+  courses: Course[]
+}

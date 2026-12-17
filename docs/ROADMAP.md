@@ -85,7 +85,7 @@ Leyenda: [x] hecho · [ ] pendiente
     - [x] Habilidades (lista agrupada por categoría)
     - [x] Cursos (subida, descarga como Blob y borrado del certificado)
     - [x] Idiomas (catálogo con `staleTime: Infinity`; edición a partir de la lista)
-- [ ] Vista del CV y descarga del PDF
+- [x] Vista del CV y descarga del PDF (`/` = "My CV" con `GET /me/cv`; menú en barra lateral)
 - [ ] Calidad: pruebas (Vitest + Testing Library), job `web` en la CI, Dependabot para npm
 
 ## Fuera de alcance por ahora

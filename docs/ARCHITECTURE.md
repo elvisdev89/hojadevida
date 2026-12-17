@@ -49,7 +49,7 @@ web/
 │   ├── App.tsx         Tabla de rutas (<Routes>/<Route>)
 │   ├── env.d.ts        Tipos de las variables VITE_* de .env
 │   ├── auth/           Autenticación: AuthContext (tipos), AuthProvider (estado, login, logout) y useAuth()
-│   ├── components/     Reutilizables: AppLayout (cabecera y menú), ProfilePhoto y campos (TextField, SelectField, TextAreaField, CheckboxField)
+│   ├── components/     Reutilizables: AppLayout (cabecera y menú en barra lateral; en móvil, fila con scroll), ProfilePhoto y campos (TextField, SelectField, TextAreaField, CheckboxField)
 │   ├── lib/api.ts      Cliente de la API: URL base, Accept JSON, token Bearer, ApiError
 │   ├── lib/queryClient.ts  Configuración de TanStack Query (sin reintentos para 4xx)
 │   ├── lib/formErrors.ts   getFieldErrors() (422 por campo) y getErrorMessage() (aviso general)
@@ -57,7 +57,7 @@ web/
 │   ├── lib/dates.ts    formatMonthYear() y formatPeriod() ("Feb 2015 – Present"), formateando en UTC
 │   ├── queries/        Hooks de datos por recurso: useProfile(), useEducations(), useCreateEducation()...
 │   ├── types/api.ts    Interfaces del JSON que devuelve la API (deben coincidir con los Resources)
-│   └── pages/          Un componente por página (HomePage, LoginPage...)
+│   └── pages/          Un componente por página (CvPage en `/`: vista previa y PDF; LoginPage...)
 │       ├── educations/ Una carpeta por sección con lista: EducationsPage (lista), EducationCreatePage,
 │       │               EducationEditPage y EducationForm (formulario compartido por crear y editar)
 │       ├── workExperiences/  Mismo patrón. Carpetas y archivos en camelCase; las URLs en kebab-case
@@ -98,6 +98,7 @@ web/
 - **`onSuccess` que devuelve la promesa de `invalidateQueries`:** la mutación sigue en `isPending` hasta que los datos se recargan, así que la interfaz no muestra un estado intermedio desactualizado.
 - **`staleTime`:** por defecto es `0`, así que un dato se vuelve a pedir al montar otro componente que lo use o al volver a la pestaña, mostrando mientras tanto lo que hay en caché. El catálogo de idiomas usa `staleTime: Infinity`: se pide una vez por sesión.
 - **Varias queries en una página:** la creación de un idioma combina el catálogo y los idiomas del usuario. Está cargando si cualquiera lo está, y las opciones del `<select>` se derivan en cada render, sin estado adicional. Las claves (`['language-catalog']`, `['user-languages']`) no comparten prefijo, para que invalidar una no afecte a la otra.
+- **Vista del CV:** `['cv']` (`GET /me/cv`) no se invalida desde las secciones. Con `staleTime: 0` se vuelve a pedir cada vez que se abre "My CV", así que siempre refleja los últimos cambios. El PDF se descarga con `apiDownload`.
 - **Logout:** `queryClient.clear()` borra el caché, para que el siguiente usuario no vea los datos del anterior.
 
 ### Autenticación en el frontend
@@ -167,6 +168,7 @@ web/
 | 25 | **TanStack Query** para los datos del servidor | `useEffect` a mano; SWR | Caché, estados de carga y error, y mutaciones sin repetir código en cada sección. SWR es más limitado para escribir datos |
 | 26 | Formularios con **un objeto de estado + `useMutation`** | React Hook Form; `useActionState` | La validación la hace Laravel (422), así que no hace falta validar en el cliente ni otro paquete |
 | 27 | Secciones con lista en **rutas separadas** (`/educations`, `/new`, `/:id/edit`) con un formulario compartido | Formulario en la misma página o en un modal | Cada pantalla tiene su URL (se puede recargar y enlazar) y refleja las rutas de la API; las páginas quedan pequeñas |
+| 28 | Menú en **barra lateral** (columna desde `md`, fila con scroll en móvil) y `/` como vista del CV | Panel de inicio con tarjetas; menú desplegable | Escala con las secciones sin JavaScript extra (solo clases de Tailwind). La vista del CV es la página principal: muestra el resultado y lleva a cada sección |
 
 ## Seguridad
 
