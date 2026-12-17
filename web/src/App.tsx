@@ -22,6 +22,9 @@ import SkillsPage from './pages/skills/SkillsPage.tsx'
 import CourseCreatePage from './pages/courses/CourseCreatePage.tsx'
 import CourseEditPage from './pages/courses/CourseEditPage.tsx'
 import CoursesPage from './pages/courses/CoursesPage.tsx'
+import UserLanguageCreatePage from './pages/languages/UserLanguageCreatePage.tsx'
+import UserLanguageEditPage from './pages/languages/UserLanguageEditPage.tsx'
+import UserLanguagesPage from './pages/languages/UserLanguagesPage.tsx'
 
 function App() {
   return (
@@ -51,6 +54,12 @@ function App() {
           <Route path="/courses" element={<CoursesPage />} />
           <Route path="/courses/new" element={<CourseCreatePage />} />
           <Route path="/courses/:id/edit" element={<CourseEditPage />} />
+          <Route path="/languages" element={<UserLanguagesPage />} />
+          <Route path="/languages/new" element={<UserLanguageCreatePage />} />
+          <Route
+            path="/languages/:id/edit"
+            element={<UserLanguageEditPage />}
+          />
         </Route>
       </Route>
 

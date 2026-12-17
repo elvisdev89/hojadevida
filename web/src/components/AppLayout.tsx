@@ -9,6 +9,7 @@ const links = [
   { to: '/references', label: 'References' },
   { to: '/skills', label: 'Skills' },
   { to: '/courses', label: 'Courses' },
+  { to: '/languages', label: 'Languages' },
 ]
 
 function AppLayout() {

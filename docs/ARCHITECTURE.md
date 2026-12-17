@@ -63,7 +63,8 @@ web/
 │       ├── workExperiences/  Mismo patrón. Carpetas y archivos en camelCase; las URLs en kebab-case
 │       ├── references/ Mismo patrón (el modelo CvReference se llama Reference en el frontend)
 │       ├── skills/     Mismo patrón; la lista se agrupa por categoría en el orden de lib/labels.ts
-│       └── courses/    Mismo patrón + CourseCertificate (subir, descargar y quitar el certificado en la edición)
+│       ├── courses/    Mismo patrón + CourseCertificate (subir, descargar y quitar el certificado en la edición)
+│       └── languages/  UserLanguages*: el id de la URL es el del idioma en el catálogo; la edición toma el dato de la lista
 ├── public/             Archivos servidos tal cual (favicon)
 ├── .env                VITE_API_URL (se versiona: las variables VITE_* son públicas)
 ├── vite.config.ts      Servidor de desarrollo y build
@@ -95,6 +96,8 @@ web/
 - **Fechas:** `new Date('2015-02-01')` es medianoche **UTC**. Formatearla en la zona local (UTC-5) daría "Jan 2015", así que `lib/dates.ts` formatea con `timeZone: 'UTC'`.
 - **Descargas protegidas:** un `<a href>` no envía el token Bearer. `apiDownload()` (`lib/api.ts`) pide el archivo con `fetch`, lo lee como **Blob**, crea una URL temporal con `URL.createObjectURL` y hace clic en un `<a download>` invisible. El nombre sale del header `Content-Disposition`, que Laravel expone por CORS (`exposed_headers` en `config/cors.php`). Se usa `useMutation`, porque descargar es una acción y no un dato para el caché.
 - **`onSuccess` que devuelve la promesa de `invalidateQueries`:** la mutación sigue en `isPending` hasta que los datos se recargan, así que la interfaz no muestra un estado intermedio desactualizado.
+- **`staleTime`:** por defecto es `0`, así que un dato se vuelve a pedir al montar otro componente que lo use o al volver a la pestaña, mostrando mientras tanto lo que hay en caché. El catálogo de idiomas usa `staleTime: Infinity`: se pide una vez por sesión.
+- **Varias queries en una página:** la creación de un idioma combina el catálogo y los idiomas del usuario. Está cargando si cualquiera lo está, y las opciones del `<select>` se derivan en cada render, sin estado adicional. Las claves (`['language-catalog']`, `['user-languages']`) no comparten prefijo, para que invalidar una no afecte a la otra.
 - **Logout:** `queryClient.clear()` borra el caché, para que el siguiente usuario no vea los datos del anterior.
 
 ### Autenticación en el frontend
