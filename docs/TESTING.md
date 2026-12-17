@@ -2,7 +2,8 @@
 
 ## Herramientas
 
-- **Pest**: framework de pruebas (funciona sobre PHPUnit).
+- **Pest**: framework de pruebas del backend (funciona sobre PHPUnit).
+- **Vitest + Testing Library**: pruebas del frontend (ver [Frontend (Vitest)](#frontend-vitest)).
 - **Laravel Pint**: estilo de código.
 - **Larastan**: análisis estático. Empieza en nivel 5 y sube progresivamente.
 
@@ -56,6 +57,40 @@ Antes de cada commit: `composer lint && composer analyse && composer test`.
 - **Mínimo: 95 %** (`--min=95` en el script `test:coverage`). No se exige 100 %, porque cada línea pesa ~0.18 % y eso empujaría a escribir pruebas solo para "pintar" líneas. Con 95 % se detecta una funcionalidad subida sin pruebas.
 - **Estado (Fase 6):** 100 % (565 líneas). La única línea sin cubrir era una rama defensiva inalcanzable en `UpdateUserLanguageRequest` (`if (! $language instanceof Language) return false;`). Se reemplazó por `abort_unless(...)`, que se lee mejor y responde 404, coherente con el resto.
 - **Límite de la métrica:** la cobertura de **líneas** dice qué se *ejecutó*, no qué se *verificó*. Un `abort_unless` en una línea cuenta como cubierto aunque su condición nunca haya sido falsa. Para medir si las pruebas detectan cambios en el código existe el *mutation testing*.
+
+## Frontend (Vitest)
+
+Las pruebas de `web/` usan **Vitest** (el ejecutor, que reutiliza la configuración de Vite), **jsdom** (un navegador simulado en Node) y **Testing Library** (`react`, `dom`, `user-event`, `jest-dom`). La API se simula con `vi.spyOn(globalThis, 'fetch')`, el equivalente de `Http::fake()`; no se usa MSW.
+
+| Pest (backend) | Vitest (frontend) |
+|---|---|
+| `tests/...Test.php` en una carpeta aparte | `algo.test.ts(x)` **junto** al archivo que prueba |
+| `tests/Pest.php` | `src/test/setup.ts`: limpia el DOM, los mocks y `localStorage` después de cada prueba |
+| `Http::fake()` | `mockFetch()` y `jsonResponse()` de `src/test/http.ts` |
+| `$this->get()` + `assertSee()` | `render()` / `renderWithProviders()` (`src/test/render.tsx`) + `screen.getBy...` |
+
+**Criterios:**
+- Buscar como un usuario: por etiqueta, texto o rol (`getByLabelText`, `getByRole`), no por clases CSS. Si una prueba no encuentra un input por su label, un lector de pantalla tampoco.
+- Probar el comportamiento (lo que se ve y lo que se envía), no el estado interno del componente.
+- `getBy` falla si no encuentra el elemento, `queryBy` devuelve `null` (para comprobar que algo no está) y `findBy` espera a que aparezca (respuestas asíncronas).
+- Las pruebas corren con **`TZ=America/Bogota`** (`test.env` en `vite.config.ts`). Así detectan el desfase de un mes al formatear fechas sin `timeZone: 'UTC'`, que en la CI (UTC) pasaría inadvertido. La primera prueba de `dates.test.ts` comprueba que esa zona horaria está activa.
+
+| Archivo | Qué cubre |
+|---|---|
+| `lib/api.test.ts` | Token Bearer, `Content-Type` (JSON y FormData), 204, `ApiError` con los errores 422, nombre de las descargas |
+| `lib/formErrors.test.ts` | Mensajes para 422, otros errores de la API y errores de red |
+| `lib/dates.test.ts` | Formato de fechas en UTC con una zona horaria local detrás de UTC |
+| `pages/educations/EducationForm.test.tsx` | "Currently studying" oculta y vacía la fecha de fin; errores 422 bajo cada campo (`aria-describedby`) |
+| `pages/LoginPage.test.tsx` | Error de credenciales bajo el email; el token se guarda tras un login correcto |
+
+```bash
+cd web
+npm test                 # una vez (lo que ejecuta la CI)
+npm run test:watch       # modo vigilancia mientras se programa; q para salir
+npx vitest run src/lib   # solo una carpeta
+```
+
+Antes de cada commit del frontend: `npm run format:check && npm run lint && npm test && npm run build`.
 
 ## Integración continua (GitHub Actions)
 

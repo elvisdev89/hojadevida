@@ -33,7 +33,7 @@ Actuar como **mentor técnico**, no solo como generador de código. La prioridad
 | Backend | Laravel 13, PHP 8.3, API REST versionada (`/api/v1`) |
 | Autenticación | Laravel Sanctum, **solo tokens Bearer** (sin sesión ni cookies) |
 | Base de datos | MySQL 8.0 (`hojadevida` y `hojadevida_test`) |
-| Pruebas | Pest (con MySQL de pruebas, no SQLite) |
+| Pruebas | Pest (con MySQL de pruebas, no SQLite); frontend: Vitest + Testing Library |
 | Calidad | Laravel Pint, Larastan |
 | PDF | barryvdh/laravel-dompdf (Fase 5) |
 | CI/CD | GitHub Actions |

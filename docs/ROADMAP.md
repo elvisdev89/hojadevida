@@ -87,6 +87,8 @@ Leyenda: [x] hecho · [ ] pendiente
     - [x] Idiomas (catálogo con `staleTime: Infinity`; edición a partir de la lista)
 - [x] Vista del CV y descarga del PDF (`/` = "My CV" con `GET /me/cv`; menú en barra lateral)
 - [ ] Calidad: pruebas (Vitest + Testing Library), job `web` en la CI, Dependabot para npm
+  - [x] Pruebas con Vitest y Testing Library (`api`, `formErrors`, `dates`, formulario de educación, login)
+  - [ ] Job `web` en la CI y Dependabot para npm
 
 ## Fuera de alcance por ahora
 - Recuperación de contraseña
