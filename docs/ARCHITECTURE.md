@@ -82,6 +82,8 @@ web/
 | `npm run lint` | ESLint |
 | `npm run format` | Prettier: formatea todos los archivos (equivale a `vendor/bin/pint`) |
 | `npm run format:check` | Prettier: solo comprueba, sin modificar (equivale a `pint --test`; para la CI) |
+| `npm test` | Vitest: ejecuta las pruebas una vez (ver `docs/TESTING.md`) |
+| `npm run test:watch` | Vitest en modo vigilancia |
 | `npm run preview` | Sirve `dist/` para probar el build |
 
 ### Datos del servidor (TanStack Query)
