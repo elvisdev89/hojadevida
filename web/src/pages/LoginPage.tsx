@@ -5,7 +5,7 @@ import TextField from '../components/TextField.tsx'
 import { ApiError, type ValidationErrors } from '../lib/api.ts'
 
 function LoginPage() {
-  const { login } = useAuth()
+  const { login, sessionExpired } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<ValidationErrors>({})
@@ -36,7 +36,14 @@ function LoginPage() {
   return (
     <main className="mx-auto max-w-sm p-8">
       <h1 className="text-2xl font-bold">Log in</h1>
-
+      {sessionExpired && (
+        <p
+          role="status"
+          className="mt-4 rounded bg-amber-50 p-3 text-sm text-amber-800"
+        >
+          Your session has expired. Please log in again.
+        </p>
+      )}
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
         {message !== null && (
           <p
