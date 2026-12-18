@@ -1,6 +1,12 @@
 import { describe, expect, test, vi } from 'vitest'
 import { jsonResponse, mockFetch } from '../test/http.ts'
-import { ApiError, apiDownload, apiRequest, tokenStorage } from './api.ts'
+import {
+  ApiError,
+  apiDownload,
+  apiRequest,
+  setUnauthorizedHandler,
+  tokenStorage,
+} from './api.ts'
 
 describe('apiRequest', () => {
   test('sends the stored token as a Bearer header', async () => {
@@ -79,6 +85,31 @@ describe('apiRequest', () => {
       message: 'The name field is required.',
       errors: { name: ['The name field is required.'] },
     })
+  })
+})
+
+describe('unauthorized handler', () => {
+  test('is called when the API rejects the token', async () => {
+    const handler = vi.fn()
+    setUnauthorizedHandler(handler)
+    tokenStorage.set('expired-token')
+    mockFetch(jsonResponse(401, { message: 'Unauthenticated.' }))
+
+    await expect(apiRequest('/me/skills')).rejects.toBeInstanceOf(ApiError)
+    expect(handler).toHaveBeenCalledOnce()
+
+    setUnauthorizedHandler(null)
+  })
+
+  test('is not called for a 401 without a token', async () => {
+    const handler = vi.fn()
+    setUnauthorizedHandler(handler)
+    mockFetch(jsonResponse(401, { message: 'Unauthenticated.' }))
+
+    await expect(apiRequest('/me/skills')).rejects.toBeInstanceOf(ApiError)
+    expect(handler).not.toHaveBeenCalled()
+
+    setUnauthorizedHandler(null)
   })
 })
 

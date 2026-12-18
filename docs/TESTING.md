@@ -77,11 +77,12 @@ Las pruebas de `web/` usan **Vitest** (el ejecutor, que reutiliza la configuraci
 
 | Archivo | Qué cubre |
 |---|---|
-| `lib/api.test.ts` | Token Bearer, `Content-Type` (JSON y FormData), 204, `ApiError` con los errores 422, nombre de las descargas |
+| `lib/api.test.ts` | Token Bearer, `Content-Type` (JSON y FormData), 204, `ApiError` con los errores 422, manejador del 401 (solo con token), nombre de las descargas |
 | `lib/formErrors.test.ts` | Mensajes para 422, otros errores de la API y errores de red |
 | `lib/dates.test.ts` | Formato de fechas en UTC con una zona horaria local detrás de UTC |
 | `pages/educations/EducationForm.test.tsx` | "Currently studying" oculta y vacía la fecha de fin; errores 422 bajo cada campo (`aria-describedby`) |
 | `pages/LoginPage.test.tsx` | Error de credenciales bajo el email; el token se guarda tras un login correcto |
+| `auth/sessionExpiry.test.tsx` | Integración: un 401 en una página protegida borra el token y lleva al login con el aviso de sesión expirada. Usa `mockResolvedValueOnce` encadenado para dar una respuesta distinta a cada `fetch` |
 
 ```bash
 cd web
