@@ -17,6 +17,21 @@ updates:
       prefix: chore
       include: scope
 
+  # Frontend packages (React project in /web)
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      npm:
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: chore
+      include: scope
+
   # Versions of the actions used in .github/workflows
   - package-ecosystem: github-actions
     directory: /
