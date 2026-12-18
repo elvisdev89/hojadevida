@@ -94,18 +94,21 @@ Antes de cada commit del frontend: `npm run format:check && npm run lint && npm 
 
 ## Integración continua (GitHub Actions)
 
-El workflow `.github/workflows/ci.yml` (en la raíz del monorepo) se ejecuta en cada **pull request** y en cada **push a `main`**. Tiene dos jobs que corren en paralelo, cada uno en una máquina Ubuntu 24.04 limpia:
+El workflow `.github/workflows/ci.yml` (en la raíz del monorepo) se ejecuta en cada **pull request** y en cada **push a `main`**. Tiene tres jobs que corren en paralelo, cada uno en una máquina Ubuntu 24.04 limpia:
 
 | Job | Qué hace | Duración aprox. |
 |---|---|---|
 | **Pint and Larastan** | `vendor/bin/pint --test` y `composer analyse`. No necesita `.env` ni base de datos | ~30 s |
 | **Tests** | Levanta un contenedor **MySQL 8.0** (`services`) con la base `hojadevida_test`, crea `.env` desde `.env.example`, genera `APP_KEY` y ejecuta `composer test:coverage` (PCOV, mínimo 95 %) | ~50 s |
+| **Web** | En `web/`: instala Node con `actions/setup-node` (versión de `web/.nvmrc`), `npm ci`, y luego `format:check`, `lint`, `test` (Vitest) y `build` | ~1 min |
 
 - **PHP:** se instala con la acción `shivammathur/setup-php@v2` (PHP 8.3 + extensiones `mbstring, dom, fileinfo, gd, pdo_mysql`). Es de un tercero, pero es el estándar de facto: la usan Laravel, Pest y PHPStan.
 - **Conexión a MySQL:** las variables `DB_*` del job tienen prioridad sobre `.env`, porque Laravel no sobrescribe variables de entorno ya definidas. `DB_DATABASE` viene de `phpunit.xml`, igual que en local. La contraseña `password` en texto plano es aceptable: la base es desechable y solo existe durante el job.
-- **Caché:** `actions/cache` guarda `~/.cache/composer` con una clave basada en el hash de `api/composer.lock`, así que solo se descargan paquetes cuando cambian las dependencias.
+- **Caché:** `actions/cache` guarda `~/.cache/composer` con una clave basada en el hash de `api/composer.lock`, así que solo se descargan paquetes cuando cambian las dependencias. En el job `web`, `setup-node` hace lo mismo con `cache: npm` y `web/package-lock.json`.
+- **Node:** `npm ci` instala exactamente `package-lock.json` y falla si no coincide con `package.json` (el equivalente de `composer install`). Los parámetros `with` de una acción se leen desde la raíz del repositorio, por eso dicen `web/.nvmrc` aunque el job use `working-directory: web`.
+- **Sin filtros por carpeta:** todos los jobs se ejecutan en cada PR, aunque solo cambie `api/` o `web/`. Un check obligatorio que se salta por un filtro `paths` queda "esperando" y bloquea el merge; con jobs de 1 a 2 minutos no compensa complicar el workflow.
 - **Permisos:** `permissions: contents: read` (mínimo privilegio para el `GITHUB_TOKEN`).
-- **Ver resultados:** en el PR (comprobaciones "CI / Pint and Larastan" y "CI / Tests") o en la pestaña **Actions** del repositorio.
+- **Ver resultados:** en el PR (comprobaciones "CI / Pint and Larastan", "CI / Tests" y "CI / Web") o en la pestaña **Actions** del repositorio.
 
 ### Protección de `main`
 
@@ -116,7 +119,7 @@ Un **ruleset** de GitHub (Settings → Rules → Rulesets, nombre `main`) convie
 | Restrict deletions | No se puede borrar `main` |
 | Block force pushes | No se puede reescribir el historial de `main` |
 | Require a pull request (0 aprobaciones) | Todo cambio entra por PR; no hay push directo. Son 0 aprobaciones porque hay un solo desarrollador y GitHub no permite aprobar el propio PR |
-| Require status checks (`Pint and Larastan`, `Tests`) + ramas actualizadas | El merge solo se habilita con la CI en verde y con la rama al día respecto a `main` |
+| Require status checks (`Pint and Larastan`, `Tests`, `Web`) + ramas actualizadas | El merge solo se habilita con la CI en verde y con la rama al día respecto a `main` |
 
 La lista de *bypass* está vacía: las reglas aplican también al dueño del repositorio. Si se renombra un job en `ci.yml`, hay que actualizar el nombre de la comprobación en el ruleset. Si no, GitHub esperaría para siempre una comprobación que ya no existe.
 
@@ -125,8 +128,8 @@ La lista de *bypass* está vacía: las reglas aplican también al dueño del rep
 `.github/dependabot.yml` le pide a GitHub que revise las dependencias **cada lunes** y abra PRs con las actualizaciones. No es un paquete: es un servicio de GitHub que lee el archivo desde `main`.
 
 - **Composer** (`/api`): las versiones minor y patch llegan agrupadas en **un solo PR**. Las major llegan una por una, porque pueden traer cambios incompatibles. Los commits usan `chore(deps)` o `chore(deps-dev)`.
-- **GitHub Actions** (`/`): actualiza las versiones de `actions/checkout`, `actions/cache` y `shivammathur/setup-php` en `ci.yml`.
-- **npm no se incluye**: `api/package.json` es el andamiaje de Vite que trae Laravel y la API no lo usa.
+- **npm** (`/web`): los paquetes del frontend, con la misma política (minor y patch agrupados en un PR, major una por una). Después del merge: `git pull` y `npm install` en `web/`. No se incluye `api/package.json`: es el andamiaje de Vite que trae Laravel y la API no lo usa.
+- **GitHub Actions** (`/`): actualiza las versiones de `actions/checkout`, `actions/cache`, `actions/setup-node` y `shivammathur/setup-php` en `ci.yml`.
 
 **Cómo revisar un PR de Dependabot:**
 1. Mirar el tipo de salto en cada paquete: patch (`x.y.Z`), minor (`x.Y.0`) o major (`X.0.0`). Leer las *release notes* que Dependabot incluye en el PR, sobre todo en las major.
