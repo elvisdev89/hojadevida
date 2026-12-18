@@ -1,8 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState, type ReactNode } from 'react'
-import { ApiError, apiRequest, tokenStorage } from '../lib/api.ts'
 import type { AuthPayload, DataResponse, User } from '../types/api.ts'
 import { AuthContext, type AuthStatus } from './AuthContext'
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react'
+import {
+  ApiError,
+  apiRequest,
+  setUnauthorizedHandler,
+  tokenStorage,
+} from '../lib/api.ts'
 
 interface AuthProviderProps {
   children: ReactNode
@@ -11,6 +16,7 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const queryClient = useQueryClient()
   const [user, setUser] = useState<User | null>(null)
+  const [sessionExpired, setSessionExpired] = useState(false)
 
   const [status, setStatus] = useState<AuthStatus>(() =>
     tokenStorage.get() === null ? 'guest' : 'loading',
@@ -47,10 +53,33 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [])
 
+  // Any request rejected with 401 ends the session; ProtectedRoute then sends
+  // the user to /login. useEffectEvent gives a stable function that always sees
+  // the latest render, so the handler is registered only once
+  const onUnauthorized = useEffectEvent(() => {
+    endSession()
+    setSessionExpired(true)
+  })
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => onUnauthorized())
+
+    return () => setUnauthorizedHandler(null)
+  }, [])
+
   function startSession(payload: AuthPayload): void {
     tokenStorage.set(payload.token)
     setUser(payload.user)
     setStatus('authenticated')
+    setSessionExpired(false)
+  }
+
+  // Local logout: forget the token, the cached data and the user
+  function endSession(): void {
+    tokenStorage.clear()
+    queryClient.clear()
+    setUser(null)
+    setStatus('guest')
   }
 
   async function login(email: string, password: string): Promise<void> {
@@ -92,14 +121,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // The token may have already expired: the local logout must happen anyway
     }
 
-    tokenStorage.clear()
-    queryClient.clear()
-    setUser(null)
-    setStatus('guest')
+    endSession()
   }
 
   return (
-    <AuthContext value={{ user, status, login, register, logout }}>
+    <AuthContext
+      value={{ user, status, sessionExpired, login, register, logout }}
+    >
       {children}
     </AuthContext>
   )
