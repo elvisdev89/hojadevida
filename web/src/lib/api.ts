@@ -22,6 +22,13 @@ export const tokenStorage = {
   clear: (): void => localStorage.removeItem(TOKEN_KEY),
 }
 
+// Called when the API rejects the token (401): AuthProvider registers it to end the session
+let unauthorizedHandler: (() => void) | null = null
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler
+}
+
 // Sends the request with the common headers and throws ApiError when it fails
 async function send(path: string, options: RequestInit): Promise<Response> {
   const headers = new Headers(options.headers)
@@ -38,6 +45,12 @@ async function send(path: string, options: RequestInit): Promise<Response> {
   }
 
   const response = await fetch(`${API_URL}${path}`, { ...options, headers })
+
+  // A 401 to a request that carried a token: it expired or was revoked.
+  // Without a token, a 401 is just "log in first" and needs no handling here
+  if (response.status === 401 && token !== null) {
+    unauthorizedHandler?.()
+  }
 
   if (!response.ok) {
     const body = await response.json()
