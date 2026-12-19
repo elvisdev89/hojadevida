@@ -83,6 +83,8 @@ Las pruebas de `web/` usan **Vitest** (el ejecutor, que reutiliza la configuraci
 | `pages/educations/EducationForm.test.tsx` | "Currently studying" oculta y vacía la fecha de fin; errores 422 bajo cada campo (`aria-describedby`) |
 | `pages/LoginPage.test.tsx` | Error de credenciales bajo el email; el token se guarda tras un login correcto |
 | `auth/sessionExpiry.test.tsx` | Integración: un 401 en una página protegida borra el token y lleva al login con el aviso de sesión expirada. Usa `mockResolvedValueOnce` encadenado para dar una respuesta distinta a cada `fetch` |
+| `auth/redirect.test.ts` | `getRedirectPath()` acepta rutas de la app y rechaza otros sitios, URLs completas y estados mal formados (`test.each`, el equivalente de los datasets de Pest) |
+| `auth/redirectAfterLogin.test.tsx` | Integración: tras el login se vuelve a la página protegida pedida, o a `/` si no había ninguna. `renderWithProviders(ui, route)` arranca el `MemoryRouter` en esa URL |
 
 ```bash
 cd web
