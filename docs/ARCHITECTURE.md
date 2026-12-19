@@ -119,9 +119,9 @@ web/
   | Componente | Equivale a | Rutas | Si no se cumple |
   |---|---|---|---|
   | `ProtectedRoute` | `middleware('auth')` | `/` | Invitado → `/login` |
-  | `GuestRoute` | `middleware('guest')` | `/login`, `/register` | Conectado → `/` |
+  | `GuestRoute` | `middleware('guest')` | `/login`, `/register` | Conectado → página pedida o `/` |
 
-- **Pendiente:** tras el login se vuelve siempre a `/`, no a la página protegida que se había pedido. Se resolverá cuando existan las páginas del CV.
+- **Volver a la página pedida:** `ProtectedRoute` redirige a `/login` con `state={{ from }}` (ruta, query y hash de la página pedida). Tras el login o el registro, `GuestRoute` vuelve a esa ruta con `getRedirectPath()` (`auth/redirect.ts`), que solo acepta rutas de la app (empiezan por `/` y no por `//`) para evitar un *open redirect*; si no hay ruta válida, va a `/`. Es el equivalente de `redirect()->intended()` en Laravel. Se aplica también tras una sesión expirada. Un logout voluntario no se distingue de un acceso sin sesión, así que el siguiente login también vuelve a la última página.
 - **Logout:** `POST /auth/logout`. El token local se borra **aunque la petición falle** (por ejemplo, si ya había expirado). El cierre local (token, caché de TanStack Query y usuario) está en `endSession()`.
 - **Sesión expirada (401 global):** `send()` de `lib/api.ts` llama a un manejador cuando una petición **que llevaba token** recibe 401 (token vencido o revocado). El `AuthProvider` lo registra con `setUnauthorizedHandler()` al montarse, usando `useEffectEvent` para registrarlo una sola vez: llama a `endSession()` y pone `sessionExpired` en `true`. `ProtectedRoute` redirige a `/login`, que muestra "Your session has expired". Se eligió `api.ts` y no el `onError` global de TanStack Query porque por ahí pasan todas las peticiones (queries, mutaciones, descargas).
 - **Errores de los formularios:** un 422 se convierte en `ApiError.errors`, y cada `TextField` muestra el primer mensaje de su campo. Los formularios usan `noValidate`, así que la validación la hace Laravel. Otros errores (429) se muestran en un aviso general; un fallo de red, como "Could not connect".

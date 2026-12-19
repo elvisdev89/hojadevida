@@ -91,7 +91,7 @@ Leyenda: [x] hecho · [ ] pendiente
   - [x] Job `web` en la CI (check obligatorio en el ruleset) y Dependabot para npm
 - [ ] Mejoras del frontend
   - [x] Sesión expirada: un 401 con token cierra la sesión y lleva al login con un aviso
-  - [ ] Volver a la página pedida después del login
+  - [x] Volver a la página pedida después del login (`state.from` + `getRedirectPath()`)
   - [ ] Login y registro con `useMutation`
 
 ## Fuera de alcance por ahora
