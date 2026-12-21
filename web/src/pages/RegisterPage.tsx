@@ -1,37 +1,33 @@
+import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/useAuth.ts'
 import TextField from '../components/TextField.tsx'
-import { ApiError, type ValidationErrors } from '../lib/api.ts'
+import { getErrorMessage, getFieldErrors } from '../lib/formErrors.ts'
+
+interface RegisterInput {
+  email: string
+  password: string
+  passwordConfirmation: string
+}
 
 function RegisterPage() {
   const { register } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [passwordConfirmation, setPasswordConfirmation] = useState('')
-  const [errors, setErrors] = useState<ValidationErrors>({})
-  const [message, setMessage] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  const registerRequest = useMutation({
+    mutationFn: (input: RegisterInput) =>
+      register(input.email, input.password, input.passwordConfirmation),
+  })
+
+  const errors = getFieldErrors(registerRequest.error)
+  const message = getErrorMessage(registerRequest.error)
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    setSubmitting(true)
-    setErrors({})
-    setMessage(null)
-
-    try {
-      await register(email, password, passwordConfirmation)
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 422) {
-        setErrors(error.errors)
-      } else if (error instanceof ApiError) {
-        setMessage(error.message)
-      } else {
-        setMessage('Could not connect to the server. Try again later.')
-      }
-    } finally {
-      setSubmitting(false)
-    }
+    registerRequest.mutate({ email, password, passwordConfirmation })
   }
 
   return (
@@ -78,10 +74,10 @@ function RegisterPage() {
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={registerRequest.isPending}
           className="w-full rounded bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 disabled:opacity-50"
         >
-          {submitting ? 'Creating account...' : 'Create account'}
+          {registerRequest.isPending ? 'Creating account...' : 'Create account'}
         </button>
       </form>
 

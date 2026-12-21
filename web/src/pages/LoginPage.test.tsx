@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { tokenStorage } from '../lib/api.ts'
 import { jsonResponse, mockFetch } from '../test/http.ts'
 import { renderWithProviders } from '../test/render.tsx'
@@ -55,5 +55,18 @@ test('stores the token after a successful login', async () => {
         password: 'password123',
       }),
     }),
+  )
+})
+
+test('shows a general message when the server cannot be reached', async () => {
+  vi.spyOn(globalThis, 'fetch').mockRejectedValue(
+    new TypeError('Failed to fetch'),
+  )
+  renderWithProviders(<LoginPage />)
+
+  await fillAndSubmit()
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Could not connect to the server. Try again later.',
   )
 })
