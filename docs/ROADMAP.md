@@ -89,10 +89,10 @@ Leyenda: [x] hecho · [ ] pendiente
 - [x] Calidad: pruebas (Vitest + Testing Library), job `web` en la CI, Dependabot para npm
   - [x] Pruebas con Vitest y Testing Library (`api`, `formErrors`, `dates`, formulario de educación, login)
   - [x] Job `web` en la CI (check obligatorio en el ruleset) y Dependabot para npm
-- [ ] Mejoras del frontend
+- [x] Mejoras del frontend
   - [x] Sesión expirada: un 401 con token cierra la sesión y lleva al login con un aviso
   - [x] Volver a la página pedida después del login (`state.from` + `getRedirectPath()`)
-  - [ ] Login y registro con `useMutation`
+  - [x] Login y registro con `useMutation` (refactor, con pruebas antes y después)
 
 ## Fuera de alcance por ahora
 - Recuperación de contraseña

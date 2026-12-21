@@ -113,7 +113,7 @@ web/
 | `authenticated` | `/me` respondió 200 o el login fue correcto |
 | `guest` | Sin token, `/me` respondió 401 (el token se borra), se hizo logout o la sesión expiró |
 
-- **Login y registro:** `POST /auth/login` y `POST /auth/register` devuelven `{ token, user }`; `startSession()` guarda los dos. El registro deja al usuario conectado sin un login adicional.
+- **Login y registro:** `POST /auth/login` y `POST /auth/register` devuelven `{ token, user }`; `startSession()` guarda los dos. El registro deja al usuario conectado sin un login adicional. `LoginPage` y `RegisterPage` envuelven `login()` y `register()` en un `useMutation`, como el resto de formularios: `isPending` desactiva el botón y `error` se lee con `getFieldErrors`/`getErrorMessage`.
 - **Rutas protegidas:** *layout routes* (sin `path`) que deciden si mostrar la página hija con `<Outlet />`, igual que los grupos de rutas con middleware en Laravel. Mientras `status` es `loading`, las dos muestran "Loading...".
 
   | Componente | Equivale a | Rutas | Si no se cumple |
@@ -124,7 +124,7 @@ web/
 - **Volver a la página pedida:** `ProtectedRoute` redirige a `/login` con `state={{ from }}` (ruta, query y hash de la página pedida). Tras el login o el registro, `GuestRoute` vuelve a esa ruta con `getRedirectPath()` (`auth/redirect.ts`), que solo acepta rutas de la app (empiezan por `/` y no por `//`) para evitar un *open redirect*; si no hay ruta válida, va a `/`. Es el equivalente de `redirect()->intended()` en Laravel. Se aplica también tras una sesión expirada. Un logout voluntario no se distingue de un acceso sin sesión, así que el siguiente login también vuelve a la última página.
 - **Logout:** `POST /auth/logout`. El token local se borra **aunque la petición falle** (por ejemplo, si ya había expirado). El cierre local (token, caché de TanStack Query y usuario) está en `endSession()`.
 - **Sesión expirada (401 global):** `send()` de `lib/api.ts` llama a un manejador cuando una petición **que llevaba token** recibe 401 (token vencido o revocado). El `AuthProvider` lo registra con `setUnauthorizedHandler()` al montarse, usando `useEffectEvent` para registrarlo una sola vez: llama a `endSession()` y pone `sessionExpired` en `true`. `ProtectedRoute` redirige a `/login`, que muestra "Your session has expired". Se eligió `api.ts` y no el `onError` global de TanStack Query porque por ahí pasan todas las peticiones (queries, mutaciones, descargas).
-- **Errores de los formularios:** un 422 se convierte en `ApiError.errors`, y cada `TextField` muestra el primer mensaje de su campo. Los formularios usan `noValidate`, así que la validación la hace Laravel. Otros errores (429) se muestran en un aviso general; un fallo de red, como "Could not connect".
+- **Errores de los formularios:** un 422 se convierte en `ApiError.errors`, y cada `TextField` muestra el primer mensaje de su campo. Todos los formularios, también login y registro, los leen con `lib/formErrors.ts`, así que el criterio (422 por campo, otros errores en un aviso general, fallo de red) está en un solo lugar. Los formularios usan `noValidate`, así que la validación la hace Laravel. Otros errores (429) se muestran en un aviso general; un fallo de red, como "Could not connect".
 
 ## Cuándo usar cada pieza
 

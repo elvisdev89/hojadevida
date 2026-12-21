@@ -81,7 +81,8 @@ Las pruebas de `web/` usan **Vitest** (el ejecutor, que reutiliza la configuraci
 | `lib/formErrors.test.ts` | Mensajes para 422, otros errores de la API y errores de red |
 | `lib/dates.test.ts` | Formato de fechas en UTC con una zona horaria local detrás de UTC |
 | `pages/educations/EducationForm.test.tsx` | "Currently studying" oculta y vacía la fecha de fin; errores 422 bajo cada campo (`aria-describedby`) |
-| `pages/LoginPage.test.tsx` | Error de credenciales bajo el email; el token se guarda tras un login correcto |
+| `pages/LoginPage.test.tsx` | Error de credenciales bajo el email; aviso general si no hay conexión; el token se guarda tras un login correcto |
+| `pages/RegisterPage.test.tsx` | Errores 422 bajo cada campo; aviso general si no hay conexión (`mockRejectedValue`); envía `password_confirmation` y guarda el token |
 | `auth/sessionExpiry.test.tsx` | Integración: un 401 en una página protegida borra el token y lleva al login con el aviso de sesión expirada. Usa `mockResolvedValueOnce` encadenado para dar una respuesta distinta a cada `fetch` |
 | `auth/redirect.test.ts` | `getRedirectPath()` acepta rutas de la app y rechaza otros sitios, URLs completas y estados mal formados (`test.each`, el equivalente de los datasets de Pest) |
 | `auth/redirectAfterLogin.test.tsx` | Integración: tras el login se vuelve a la página protegida pedida, o a `/` si no había ninguna. `renderWithProviders(ui, route)` arranca el `MemoryRouter` en esa URL |
@@ -92,6 +93,8 @@ npm test                 # una vez (lo que ejecuta la CI)
 npm run test:watch       # modo vigilancia mientras se programa; q para salir
 npx vitest run src/lib   # solo una carpeta
 ```
+
+**Refactors:** primero se escriben (o se revisan) pruebas del comportamiento actual y se comprueba que pasan; después se cambia el código y se ejecutan las mismas pruebas sin tocarlas. Así se hizo el paso de login y registro a `useMutation`: la prueba nueva del error de red falló antes del refactor (el mensaje de login no terminaba en punto) y pasó después.
 
 Antes de cada commit del frontend: `npm run format:check && npm run lint && npm test && npm run build`.
 
